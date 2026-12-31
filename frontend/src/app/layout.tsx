@@ -4,6 +4,7 @@ import { headers } from "next/headers";
 import type { ReactNode } from "react";
 import "./globals.css";
 import { precos } from "@backend/servicos/precos";
+import { COMECA_NO_TOPO } from "@/lib/abertura/visita";
 import { Loja } from "@/components/compra/Loja";
 import { Rolagem } from "@/components/base/Rolagem";
 import { Topo } from "@/components/estrutura/Topo";
@@ -21,10 +22,11 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { themeColor: "#16302f", width: "device-width", initialScale: 1 };
 
 export default async function Raiz({ children }: { children: ReactNode }) {
-  await headers(); // renderização por requisição: o nonce da CSP muda a cada resposta
+  const nonce = (await headers()).get("x-nonce") ?? undefined; // renderização por requisição: o nonce da CSP muda a cada resposta
   return (
     <html lang="pt-BR" className={`${display.variable} ${texto.variable}`} suppressHydrationWarning>
       <body>
+        <script nonce={nonce} suppressHydrationWarning dangerouslySetInnerHTML={{ __html: COMECA_NO_TOPO }} />
         <a className="pular" href="#conteudo">Pular para o conteúdo</a>
         <Loja precos={await precos()}>
           <Rolagem />

@@ -52,7 +52,10 @@ export function Rolagem() {
     // roda junto com a troca de página, antes de ela ser pintada; em voltar/avançar vale a posição que o navegador devolveu
     if (primeira === null) primeira = rota; else if (primeira !== rota) navegou = true;
     if (!navegou || location.hash) return;
-    lenis?.resize(); lenis?.scrollTo(voltando ? scrollY : 0, { immediate: true, force: true });
+    const inicio = rota === "/"; // o início guarda a própria posição (ver COMECA_NO_TOPO); nas outras páginas quem lembra é o navegador
+    ScrollTrigger.clearScrollMemory(inicio ? "manual" : "auto");
+    const y = !voltando ? 0 : inicio ? noInicio : scrollY;
+    if (lenis) { lenis.resize(); lenis.scrollTo(y, { immediate: true, force: true }); } else if (inicio) scrollTo(0, y);
     // voltar e avançar não passam pela dissolução do React: a página ao menos não pisca
     if (voltando && !semMovimento()) document.querySelector("main")?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 420, easing: "ease-out" });
   }, [rota]);
@@ -67,5 +70,8 @@ export function Rolagem() {
   }, [rota]);
   return null;
 }
-let voltando = false;
-if (typeof window !== "undefined") addEventListener("popstate", () => { voltando = true; });
+let voltando = false, noInicio = 0;
+if (typeof window !== "undefined") {
+  addEventListener("popstate", () => { voltando = true; });
+  addEventListener("scroll", () => { if (location.pathname === "/" && !voltando) noInicio = scrollY; }, { passive: true });
+}

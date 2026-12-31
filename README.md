@@ -4,7 +4,7 @@ Loja de óculos inteligentes, do primeiro olhar até a entrega. A pessoa gira a 
 
 ![Página de abertura do site: o nome VektorLens em letras grandes e, logo abaixo, os óculos Eixo em acetato preto sobre fundo verde-petróleo](docs/fotos/abertura.webp)
 
-**Projeto de portfólio:** o site ainda não está publicado. Preços, serviços, especialistas e as falas sobre som, voz e tradução são de exemplo. Nenhum pagamento é cobrado, e os clientes que aparecem nas fotos foram inventados.
+**Veja no ar:** [vektor-lens.vercel.app](https://vektor-lens.vercel.app). É um projeto de portfólio: preços, serviços, especialistas e as falas sobre som, voz e tradução são de exemplo. Nenhum pagamento é cobrado, e os clientes que aparecem nas fotos foram inventados.
 
 **Neste arquivo:** [O que o site faz](#o-que-o-site-faz) · [As páginas](#as-páginas) · [Como um pedido anda](#como-um-pedido-anda) · [Como o projeto é organizado](#como-o-projeto-é-organizado) · [Como funciona por dentro](#como-funciona-por-dentro) · [Uso do código](#uso-do-código)
 
@@ -23,7 +23,7 @@ Loja de óculos inteligentes, do primeiro olhar até a entrega. A pessoa gira a 
 
 ### Início: `/`
 
-A abertura mostra os óculos por dentro antes de mostrar o site, e pode ser pulada a qualquer momento.
+A abertura mostra os óculos por dentro antes de mostrar o site, e pode ser pulada a qualquer momento. Ela toca uma vez por visita: quem recarrega a página volta direto para o início.
 
 ![Cena da abertura: a haste aberta mostra a placa, a bateria e o alto-falante, com a tampa e os parafusos chegando](docs/fotos/montagem.webp)
 
@@ -178,7 +178,7 @@ Cada parte tem sua própria explicação: [o site](frontend/README.md) e [a API]
 - **Privacidade no protocolo e no registro:** o código pode ser compartilhado, por isso a consulta não devolve nome nem contato. O registro de atividade guarda um código derivado do endereço de rede, nunca o endereço em si.
 - **Painel protegido:** a senha é guardada só como resumo criptográfico, e a sessão dura oito horas em um cookie assinado que o código da página não consegue ler. As etapas seguem uma ordem fixa: um horário pendente não pula direto para concluído.
 - **Defesas no navegador:** cada resposta autoriza apenas os scripts do próprio site, com um código de uso único. Outros sites não conseguem enviar formulários para a API nem exibir a loja dentro de uma moldura.
-- **Falhas previstas:** sem banco, o site abre e só a compra fica indisponível. Sem 3D, entra a foto. Se o filme não chegar em cinco segundos, uma abertura curta com letras toma o lugar dele. As mensagens de erro são claras e não revelam detalhes internos.
+- **Falhas previstas:** sem banco, o site abre e só a compra fica indisponível. Sem 3D, entra a foto. Em navegadores sem placa de vídeo, a abertura toca um filme mais leve. Se o filme não chegar a tempo, uma abertura curta com letras toma o lugar dele. As mensagens de erro são claras e não revelam detalhes internos.
 - **Desempenho:** o 3D roda fora da linha principal da página, para não travar a rolagem. As fotos saem no tamanho de cada tela, e a próxima página começa a ser buscada quando o cursor chega perto do link.
 - **Acessibilidade:** menu, gavetas, configurador e formulários funcionam pelo teclado, com foco visível e atalho para o conteúdo. As mudanças de estado são anunciadas a leitores de tela, e quem pede menos movimento no sistema recebe o site sem animações.
 - **Testes de ponta a ponta:** 51 verificações sobem o site com um banco temporário, usam a API como um visitante usaria e apagam tudo no fim. Elas cobrem agenda, validação, limites, pedidos, protocolo, painel e registro.

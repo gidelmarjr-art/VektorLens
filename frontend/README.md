@@ -38,7 +38,8 @@ O carrinho, o agendamento e a explicação sobre o grau não têm rota própria.
 ## Como as animações funcionam
 
 - **Abertura:** é um vídeo comum com um truque. A metade de cima traz as cores e a de baixo, a transparência. O site junta as duas a cada quadro, e os óculos flutuam sobre a página. O último quadro do vídeo é igual à primeira imagem da página, por isso a troca não aparece.
-- **Quando a abertura não toca:** se o vídeo demorar mais de cinco segundos, se a conexão for lenta ou se o aparelho recusar, entra uma versão curta com as letras da marca. O botão, a rolagem e o teclado pulam a abertura. Ela não se repete quando a pessoa volta ao início durante a visita.
+- **Quando a abertura toca:** sempre que alguém entra no site, uma vez por visita. Quem chega por outra página vê a abertura na primeira ida ao início. Recarregar a página volta ao topo, direto na imagem principal. O botão, a rolagem e o teclado pulam a abertura.
+- **Quando o filme não pode tocar:** sem placa de vídeo, o processador monta a transparência com um filme menor. Se o filme demorar demais, se a conexão for muito lenta ou se o aparelho recusar, entra uma versão curta com as letras da marca.
 - **Óculos que seguem o cursor:** são 33 fotos da mesma armação em ângulos diferentes. A posição do cursor escolhe qual aparece.
 - **Configurador:** a cena 3D roda separada da página, para um cálculo pesado não travar a rolagem. Se o aparelho não tiver suporte ou o modelo não carregar, entra a foto daquela cor.
 - **Rolagem:** várias seções da página inicial avançam junto com a rolagem. Quem para no meio vê a animação parar também.
@@ -58,7 +59,7 @@ Nenhuma foto é de banco de imagens. As armações foram desenhadas em código, 
 
 - 75 fotos de produto, cinco por armação: uma de frente em cada cor, uma de perfil e uma com lente solar;
 - as cenas da página inicial, com livros, areia, blocos e vidro;
-- os 33 ângulos dos óculos da página inicial e os dois filmes da abertura, um para tela larga e outro para celular;
+- os 33 ângulos dos óculos da página inicial e os três filmes da abertura: tela larga, celular e uma versão leve para navegadores sem placa de vídeo;
 - os quinze modelos 3D do configurador;
 - as silhuetas e as medidas do desenho técnico.
 

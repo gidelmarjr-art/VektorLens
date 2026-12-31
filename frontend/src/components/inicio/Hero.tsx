@@ -6,6 +6,7 @@ import { useGSAP } from "@gsap/react";
 import { entra, fimDaAbertura, irPara, jaNavegou, pausarRolagem, preso, semMovimento } from "@/components/base/Rolagem";
 import { Cruz, Letra, Marca } from "@/components/base/Marca";
 import { abreMontagem, leveParaMontagem, type Montagem } from "@/lib/abertura/montagem";
+import { marcaAbertura, mereceAbertura, quandoAparecer, recarregou } from "@/lib/abertura/visita";
 import filmes from "@/lib/abertura/filmes.json";
 
 const N = 33;
@@ -27,10 +28,10 @@ const PARTES: [number, string][] = [[.5, "Placa, bateria e som"], [1.72, "Tampa 
 const JANELA = 3.62;
 /** O filme passa a coreografia nesta velocidade; o mesmo valor de RITMO em estudio/montagem.py. */
 const RITMO = 1.2;
-/** Até quando esperar o filme, contado de quando a página abriu (ms). Depois disso entra a abertura curta. */
-const ESPERA = 5000;
+/** Até quando esperar o filme, contado de quando a pessoa chegou (ms). Depois disso entra a abertura curta. */
+const ESPERA = 7000;
 /** A versão no endereço faz o navegador buscar o filme de novo sempre que ele muda. */
-const filme = (alta: boolean) => `/montagem/${alta ? "alta" : "larga"}.mp4?v=${alta ? filmes.alta : filmes.larga}`;
+const filme = (nome: keyof typeof filmes) => `/montagem/${nome}.mp4?v=${filmes[nome]}`;
 
 export function Hero() {
   const r = useRef<HTMLElement>(null);
@@ -77,12 +78,17 @@ export function Hero() {
     // o conteúdo escurece conforme sobe
     gsap.to(".hero-sombra", { opacity: .5, ease: "none", scrollTrigger: { trigger: el, start: () => `${innerHeight * .39} top`, end: "bottom top", scrub: preso() } });
 
-    const fim = () => { el.classList.remove("entrando"); document.querySelector<HTMLElement>(".topo")?.style.removeProperty("opacity"); el.querySelector<HTMLElement>(".janela")!.style.removeProperty("clip-path"); jaEntrou = livre = true; pausarRolagem(false); fimDaAbertura(); };
-    if (parado || jaEntrou || jaNavegou() || scrollY > 40 || location.hash) { fim(); }
-    else {
-      pausarRolagem(true);
+    const fim = () => { el.classList.remove("entrando", "viva"); document.querySelector<HTMLElement>(".topo")?.style.removeProperty("opacity"); el.querySelector<HTMLElement>(".janela")!.style.removeProperty("clip-path"); jaEntrou = livre = true; pausarRolagem(false); fimDaAbertura(); };
+    const porDentro = jaNavegou();
+    if (parado || jaEntrou || location.hash || !mereceAbertura(porDentro)) {
+      fim();
+      if (!parado && !porDentro && recarregou()) gsap.from(el.querySelector(".janela"), { opacity: 0, duration: .5, ease: "power2.out", clearProps: "opacity" });
+    } else {
+      const daqui = porDentro || document.hidden; // o prazo do filme conta do começo da página, menos para quem chega depois
+      scrollTo(0, 0); pausarRolagem(true); // quem rolou antes de a página acordar também começa pelo topo
       // recorte escrito só na janela: uma variável herdada recalcularia o estilo de tudo que está dentro dela
       const j = el.querySelector<HTMLElement>(".janela")!, ab = { p: 0 };
+      el.classList.add("viva"); // a abertura assumiu: a trava do CSS, que revela a página sozinha, não precisa mais agir
       const recorta = () => { const q = 1 - ab.p; j.style.clipPath = `inset(${q * 50}svh ${q * 50}% calc(100% - ${50 + ab.p * 50}svh))`; };
       const tl = gsap.timeline({ paused: true, onComplete: fim });
       /** A janela se abre em t0 e o resto da hero entra no ritmo dela. */
@@ -99,6 +105,7 @@ export function Hero() {
       };
       /** Abertura curta: as letras no lugar do óculos. Entra em cena quando o vídeo não pode tocar ou demora demais. */
       const curta = () => {
+        marcaAbertura();
         gsap.set(".carta", { visibility: "visible" });
         tl.to(".carta-cruz", { scale: 0, rotation: 90, duration: .22, ease: "power2.in" }, .5);
         entra(tl, ".carta svg", { yPercent: 130 }, { yPercent: 0, duration: .55, ease: "power3.out", stagger: (i) => [0, .1, .1, .2, .2, .2, .3, .3, .3, .3][i] }, .6);
@@ -109,7 +116,8 @@ export function Hero() {
       const completa = (m: Montagem) => {
         const caixa = el.querySelector<HTMLElement>(".montagem")!, oculos = el.querySelector<HTMLElement>(".hero-oculos")!;
         const legendas = gsap.utils.toArray<HTMLElement>(".montagem-legenda span", el);
-        let trocou = false;
+        let trocou = false, rolou = 0, dedo = 0;
+        marcaAbertura();
         gsap.set(caixa, { visibility: "visible" }); gsap.set(oculos, { opacity: 0 });
         gsap.to(".montagem-fundo", { opacity: 1, duration: 1.1, ease: "power2.out" });
         gsap.to(".carta-cruz", { scale: 0, rotation: 90, duration: .3, ease: "power2.in" });
@@ -134,14 +142,21 @@ export function Hero() {
         };
         const pula = () => { if (trocou) return; tl.timeScale(1.7).play(); troca(.45); };
         const tecla = (e: KeyboardEvent) => { if (["Escape", "Enter", " ", "ArrowDown", "PageDown", "End"].includes(e.key)) pula(); };
-        const solta = () => { removeEventListener("wheel", pula); removeEventListener("touchmove", pula); removeEventListener("keydown", tecla); };
-        addEventListener("wheel", pula, { passive: true }); addEventListener("touchmove", pula, { passive: true }); addEventListener("keydown", tecla);
+        // só um gesto decidido pula: um esbarrão na roda ou o embalo da página anterior, não
+        const roda = (e: WheelEvent) => { if (m.video.currentTime > .6 && (rolou += Math.abs(e.deltaY)) > 200) pula(); };
+        const pousa = (e: TouchEvent) => { dedo = e.touches[0].clientY; }, arrasta = (e: TouchEvent) => { if (Math.abs(e.touches[0].clientY - dedo) > 40) pula(); };
+        const solta = () => { removeEventListener("wheel", roda); removeEventListener("touchstart", pousa); removeEventListener("touchmove", arrasta); removeEventListener("keydown", tecla); };
+        addEventListener("wheel", roda, { passive: true }); addEventListener("touchstart", pousa, { passive: true }); addEventListener("touchmove", arrasta, { passive: true }); addEventListener("keydown", tecla);
         pular.current = pula; gsap.ticker.add(quadro);
         encerra = () => { solta(); gsap.ticker.remove(quadro); m.fecha(); };
       };
       const desiste = new AbortController(); encerra = () => desiste.abort();
-      if (leveParaMontagem()) antes = abreMontagem(el.querySelector<HTMLElement>(".montagem")!, filme(matchMedia("(max-width: 600px)").matches), Math.max(2000, ESPERA - performance.now()), desiste.signal).then((m) => { if (morto) m?.fecha(); else if (m) contexto(() => completa(m)); else contexto(curta); });
-      else curta();
+      antes = quandoAparecer().then(async () => {
+        if (morto) return;
+        const alta = matchMedia("(max-width: 600px)").matches, resta = Math.max(2000, ESPERA - (daqui ? 0 : performance.now()));
+        const m = leveParaMontagem() ? await abreMontagem(el.querySelector<HTMLElement>(".montagem")!, (leve) => filme(alta ? "alta" : leve ? "leve" : "larga"), resta, desiste.signal) : null;
+        if (morto) m?.fecha(); else contexto(m ? () => completa(m) : curta);
+      });
     }
     if (!parado) Promise.all([central, antes]).then(async () => { for (const passo of [8, 4, 2, 1]) { if (morto) return; await Promise.all([...Array(N).keys()].filter((i) => i % passo === 0 && !quadros[i]).map(carrega)); } });
     return () => { morto = true; encerra(); removeEventListener("pointermove", move); removeEventListener("resize", mede); gsap.ticker.remove(tique); pausarRolagem(false); };
@@ -152,7 +167,7 @@ export function Hero() {
     <section className="hero entrando" ref={r}>
       {/* só no HTML da primeira visita: em navegação interna não há abertura para adiantar */}
       {typeof window === "undefined" && [false, true].map((alta) => (
-        <link key={String(alta)} rel="preload" as="fetch" crossOrigin="anonymous" fetchPriority="high" href={filme(alta)} media={`(prefers-reduced-motion: no-preference) and (${alta ? "max-width: 600px" : "min-width: 601px"})`} />
+        <link key={String(alta)} rel="preload" as="fetch" crossOrigin="anonymous" fetchPriority="high" href={filme(alta ? "alta" : "larga")} media={`(prefers-reduced-motion: no-preference) and (${alta ? "max-width: 600px" : "min-width: 601px"})`} />
       ))}
       <noscript><style>{`.hero .janela{clip-path:none!important}.hero .carta-cruz,.hero .montagem{display:none}.topo{opacity:1!important}`}</style></noscript>
       <Cruz className="carta-cruz" />

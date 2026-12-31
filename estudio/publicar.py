@@ -39,7 +39,7 @@ def grao(alvo, n=128):
 
 def versoes():
     """Guarda a impressão digital de cada filme: ela vai no endereço e obriga o navegador a buscar o arquivo novo."""
-    v = {n: hashlib.md5(f.read_bytes()).hexdigest()[:8] if (f := RAIZ / "montagem" / f"{n}.mp4").exists() else "0" for n in ("larga", "alta")}
+    v = {n: hashlib.md5(f.read_bytes()).hexdigest()[:8] if (f := RAIZ / "montagem" / f"{n}.mp4").exists() else "0" for n in ("larga", "alta", "leve")}
     (RAIZ.parent / "src/lib/abertura/filmes.json").write_text(json.dumps(v) + "\n", encoding="utf-8")
 
 
@@ -56,8 +56,15 @@ def filme(de, alvo, crf, fps=60):
     p.stdin.close(); assert p.wait() == 0; meio.replace(alvo); print(alvo.name, f"{w}x{h}", len(qs), "quadros", round(alvo.stat().st_size / 1e6, 2), "MB")
 
 
+def leve():
+    """O filme de tela larga com menos pontos e metade dos quadros, para navegadores sem placa de vídeo. O último quadro é o mesmo: é ele que se troca pela hero."""
+    de, para = RAIZ / "montagem/larga.mp4", RAIZ / "montagem/leve.mp4"; ff = os.environ.get("FFMPEG") or shutil.which("ffmpeg"); assert ff, "ffmpeg não encontrado"
+    subprocess.run([ff, "-y", "-loglevel", "error", "-i", str(de), "-an", "-vf", "select=not(mod(n\\,2)),setpts=N/30/TB,scale=1280:1972:flags=lanczos", "-r", "30", "-c:v", "libx264", "-preset", "slow", "-tune", "fastdecode", "-crf", "20",
+                    "-pix_fmt", "yuv420p", "-color_range", "tv", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-movflags", "+faststart", str(para)], check=True)
+
+
 if __name__ == "__main__":
     de = pathlib.Path(sys.argv[1]); fotos(de)
     for nome, crf in (("larga", 20), ("alta", 22)):
         if (de / f"montagem-{nome}").is_dir(): filme(de / f"montagem-{nome}", RAIZ / "montagem" / f"{nome}.mp4", crf)
-    versoes()
+    leve(); versoes()
