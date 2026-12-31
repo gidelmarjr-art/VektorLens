@@ -1,131 +1,188 @@
 # VektorLens
 
-Loja e agenda de uma marca de óculos inteligentes: vitrine com quinze modelos, configurador 3D, carrinho, pedido, agendamento de prova, consulta por protocolo e painel da equipe.
+Loja de óculos inteligentes, do primeiro olhar até a entrega. A pessoa gira a armação em 3D, escolhe a cor e a lente, fecha o pedido ou marca uma prova, e acompanha tudo por um código, sem criar conta. Do outro lado, a equipe cuida da agenda e dos pedidos em um painel próprio. **As quinze armações, as fotos, o filme de abertura e os modelos 3D foram feitos em código para este projeto, e o banco de dados impede que duas pessoas reservem o mesmo horário.**
 
-## Rodar
+![Página de abertura do site: o nome VektorLens em letras grandes e, logo abaixo, os óculos Eixo em acetato preto sobre fundo verde-petróleo](docs/fotos/abertura.webp)
 
-Precisa de Node 24 e Docker.
+**Projeto de portfólio:** o site ainda não está publicado. Preços, serviços, especialistas e as falas sobre som, voz e tradução são de exemplo. Nenhum pagamento é cobrado, e os clientes que aparecem nas fotos foram inventados.
 
-```powershell
-npm install
-npm run preparar
-npm run dev
-```
+**Neste arquivo:** [O que o site faz](#o-que-o-site-faz) · [As páginas](#as-páginas) · [Como um pedido anda](#como-um-pedido-anda) · [Como o projeto é organizado](#como-o-projeto-é-organizado) · [Como funciona por dentro](#como-funciona-por-dentro) · [Uso do código](#uso-do-código)
 
-`preparar` cria o `.env.local` com segredos aleatórios, sobe o PostgreSQL em `127.0.0.1:5460` e aplica o que está em `backend/banco/migracoes/`. A senha do painel (`/painel`) fica num comentário dentro do `.env.local`.
+## O que o site faz
 
-| comando | o que faz |
-|---|---|
-| `npm run dev` | desenvolvimento |
-| `npm run build` e `npm start` | versão de produção |
-| `npm run tipos` | checagem de tipos |
-| `npm run testar` | 50 testes da API num banco descartável (rode `build` antes) |
+- **Abertura em 3D:** os óculos se montam peça por peça na tela, com placa, bateria e parafusos. Quando a última haste encaixa, a página se abre atrás deles.
+- **Configurador:** são quinze armações, três cores para cada uma e cinco tipos de lente. O modelo gira com o mouse ou com o dedo, e o preço muda na hora.
+- **Carrinho e pedido:** o carrinho continua lá quando a pessoa volta. O pedido aceita óculos com ou sem grau, e nada é cobrado no envio.
+- **Prova com hora marcada:** a pessoa escolhe o serviço, o especialista, o dia e um horário livre. Dá para dizer qual armação quer provar.
+- **Protocolo:** cada pedido e cada reserva gera um código. Com ele, qualquer pessoa vê o andamento sem senha e sem expor nome ou contato.
+- **Painel da equipe:** a loja confirma horários, avança pedidos e consulta um registro do que aconteceu no site.
 
-## Pastas
+![Animação: as peças dos óculos se encaixam, a página inicial se abre, a armação acompanha o cursor e, na página do Vértice, a cor e a lente são trocadas](docs/fotos/animacao-principal.webp)
+
+## As páginas
+
+### Início: `/`
+
+A abertura mostra os óculos por dentro antes de mostrar o site, e pode ser pulada a qualquer momento.
+
+![Cena da abertura: a haste aberta mostra a placa, a bateria e o alto-falante, com a tampa e os parafusos chegando](docs/fotos/montagem.webp)
+
+| Um dia com os óculos | Configurador na página inicial |
+| --- | --- |
+| ![Óculos âmbar sobre dois livros, com a luz da janela e a pergunta "O que eu tenho hoje?" às 07:10](docs/fotos/um-dia.webp) | ![Eixo em tartaruga com lente degradê, seguido das opções de modelo, cor e lente e do preço](docs/fotos/configurador-inicio.webp) |
+| **Mapa de medidas que segue o cursor** | **As cinco lentes** |
+| ![Desenho do Eixo cercado por traços que apontam para o cursor, com a medida de 70 mm entre os centros](docs/fotos/mapa-de-medidas.webp) | ![Lista de recursos ao lado de uma foto com cinco lentes em fila, da transparente à escura](docs/fotos/lentes.webp) |
+
+### Coleção: `/colecao`
+
+As quinze armações em grade, com preço, medidas e troca de cor sem sair da página.
+
+![Grade da coleção com as armações Eixo, Órbita e Prisma, cada uma com nome, medidas, preço e três cores](docs/fotos/colecao.webp)
+
+| A mesma coleção com lente solar | Menu com as quinze silhuetas |
+| --- | --- |
+| ![Grade da coleção na opção Solares, com lentes escuras e preços atualizados](docs/fotos/colecao-solares.webp) | ![Menu aberto com fotos das armações de grau e solares e a lista dos quinze modelos com suas silhuetas](docs/fotos/menu.webp) |
+
+### Modelo: `/modelo/[slug]`
+
+Cada armação tem sua página, como `/modelo/vertice`, com o 3D no lugar da foto principal e um desenho técnico em escala.
+
+![Página do Vértice em petróleo translúcido, com as opções de cor, as cinco lentes e o preço de R$ 1.940](docs/fotos/modelo.webp)
+
+| Lente que escurece com o sol | Desenho técnico e fotos |
+| --- | --- |
+| ![Zênite dourado com lente fotossensível e um controle que vai de "Dentro de casa" a "No sol"](docs/fotos/modelo-fotossensivel.webp) | ![Desenho do Vértice com as medidas em milímetros e, abaixo, duas fotos do modelo](docs/fotos/modelo-desenho-tecnico.webp) |
+
+### Agendar prova: abre em qualquer página
+
+O formulário entra pela lateral e só deixa escolher horário livre. Se alguém reservar primeiro, a grade se atualiza e a pessoa escolhe outro.
+
+![Gaveta de agendamento com três especialistas, os próximos doze dias e os horários da manhã e da tarde, com os ocupados riscados](docs/fotos/agendar.webp)
+
+| Reserva feita | Horário que outra pessoa pegou antes |
+| --- | --- |
+| ![Aviso de horário reservado para terça-feira, 5 de janeiro, às 14:00, com o código do protocolo](docs/fotos/agendar-reservado.webp) | ![Aviso em vermelho: "Esse horário acabou de ser reservado. Escolha outro.", com o horário das 10:00 já riscado](docs/fotos/agendar-horario-ocupado.webp) |
+
+### Pedido: `/pedido`
+
+O resumo do carrinho fica ao lado do formulário, e o botão mostra o valor antes do envio.
+
+![Página de pedido com a escolha do grau, nome, contato e cidade preenchidos, e dois itens no carrinho somando R$ 6.680](docs/fotos/pedido.webp)
+
+| Carrinho | Pedido recebido |
+| --- | --- |
+| ![Gaveta do carrinho com duas armações, quantidade, opção de remover e o total](docs/fotos/carrinho.webp) | ![Confirmação do pedido com o código do protocolo e o aviso de que nada foi cobrado](docs/fotos/pedido-recebido.webp) |
+
+### Protocolo: `/protocolo`
+
+A mesma busca serve para pedido e agendamento, e nunca mostra nome nem contato.
+
+![Consulta de um pedido em produção, com as quatro etapas, os itens e o total](docs/fotos/protocolo-pedido.webp)
+
+| Andamento de um agendamento | Pedido cancelado |
+| --- | --- |
+| ![Consulta de um agendamento confirmado, com data, serviço, especialista e modelo para provar](docs/fotos/protocolo-agendamento.webp) | ![Consulta que mostra a frase "Este pedido foi cancelado." com os itens e o total](docs/fotos/protocolo-cancelado.webp) |
+
+### Painel da equipe: `/painel`
+
+Área fechada por senha. Cada linha mostra só os botões que fazem sentido para a situação daquele cliente.
+
+![Agenda do dia no painel, com nove clientes, serviço, especialista, situação e botões para confirmar, concluir ou cancelar](docs/fotos/painel-agenda.webp)
+
+| Pedidos | Registro de atividade |
+| --- | --- |
+| ![Lista dos últimos pedidos com cliente, itens, total, situação e o botão da próxima etapa](docs/fotos/painel-pedidos.webp) | ![Registro com entradas no painel, pedidos criados, horário disputado e senha errada, cada um com hora e código de origem](docs/fotos/painel-registro.webp) |
+
+| Tela | O que dá para fazer |
+| --- | --- |
+| Entrada | Entrar com a senha da equipe. Depois de seis tentativas em quinze minutos, é preciso esperar. |
+| Agenda | Ver o dia, mudar de data, confirmar, concluir ou cancelar um horário. |
+| Pedidos | Ver os cem pedidos mais recentes, iniciar a produção, marcar envio e entrega ou cancelar. |
+| Registro | Conferir as cem últimas ações do site, como reservas, pedidos, senhas erradas e tentativas barradas. |
+
+### Privacidade: `/privacidade`
+
+Diz em poucas linhas o que a loja guarda e por quê. Quem cai em um endereço errado encontra uma página com o caminho de volta.
+
+| Privacidade | Página não encontrada |
+| --- | --- |
+| ![Página "O que guardamos", com explicações sobre pedido, protocolo, navegador e proteção do site](docs/fotos/privacidade.webp) | ![Página "Fora de foco", com o aviso de que o endereço não existe e um botão para a coleção](docs/fotos/pagina-nao-encontrada.webp) |
+
+### No celular
+
+As telas se reorganizam para caber na mão, e a abertura tem um filme vertical só para o celular.
+
+![Quatro telas de celular lado a lado: abertura, página do Vértice, escolha de dia e horário e consulta de protocolo](docs/fotos/celular.webp)
+
+## Como um pedido anda
+
+O cliente envia o pedido e recebe um código. A equipe avança uma etapa por vez no painel, e a consulta do protocolo passa a mostrar a nova situação.
+
+![Animação com duas telas: à esquerda, a equipe inicia a produção, marca o envio e a entrega; à direita, o cliente consulta o protocolo e vê cada etapa mudar](docs/fotos/fluxo-do-pedido.webp)
+
+| Situação do pedido | O que o cliente vê | Próximo passo |
+| --- | --- | --- |
+| Recebido | Etapa "Recebido" marcada | A equipe inicia a produção ou cancela |
+| Em produção | Etapa "Em produção" marcada | A equipe marca como enviado ou cancela |
+| Enviado | Etapa "Enviado" marcada | A equipe marca como entregue. Já não dá para cancelar |
+| Entregue | As quatro etapas concluídas | Nenhum, o pedido terminou |
+| Cancelado | "Este pedido foi cancelado." | Nenhum, o pedido terminou |
+
+O agendamento segue a mesma ideia, com menos etapas:
+
+| Situação do agendamento | O que o cliente vê | Próximo passo |
+| --- | --- | --- |
+| Pendente | "Reservado", com data, serviço e especialista | A equipe confirma ou cancela |
+| Confirmado | "Confirmado" | A equipe conclui depois do atendimento ou cancela |
+| Concluído | "Atendido" | Nenhum, o atendimento terminou |
+| Cancelado | "Este agendamento foi cancelado." | O horário volta a ficar livre |
+
+## Como o projeto é organizado
 
 ```text
-frontend/                 o site (Next.js)
-  src/app/                páginas; em api/ fica só o endereço, que encaminha para backend/rotas
-  src/components/         base, estrutura, inicio, modelo, compra, agenda, painel
-  src/lib/                catalogo (textos, cores, medidas), visor3d, abertura
-  public/                 fotos, modelos 3D e filmes
-backend/                  o que roda no servidor
-  rotas/                  o que cada endereço da API faz
-  servicos/               agenda, catálogo, preços e consultas do painel
-  seguranca/              validação, limite de tentativas, sessão e auditoria
-  banco/                  conexão, migracoes/*.sql, Docker e preparar
-  testes/                 testes da API de ponta a ponta
-estudio/                  gera as fotos, os filmes e os modelos 3D (Python)
+VektorLens/
+├── frontend/          o site
+│   ├── src/app/           as páginas e os endereços da API
+│   ├── src/components/    as partes de cada página
+│   ├── src/lib/           catálogo, cena 3D e filme da abertura
+│   └── public/            fotos, modelos 3D e filmes prontos
+├── backend/           as regras do negócio e os dados
+│   ├── rotas/             o que cada endereço da API faz
+│   ├── servicos/          agenda, preços, catálogo e painel
+│   ├── seguranca/         validação, limites, sessão e registro
+│   ├── banco/             tabelas, dados de exemplo e conexão
+│   └── testes/            testes de ponta a ponta
+├── estudio/           desenho das armações, fotos e filme, em Python
+└── docs/fotos/        as imagens deste arquivo
 ```
 
-É um projeto só, com um `package.json` e um comando para rodar. O `frontend` usa o `backend` pelo atalho `@backend/…`; o `backend` nunca importa do `frontend`. Os arquivos que tocam banco ou segredos levam `server-only`: se um componente do navegador tentar usá-los, o build falha.
+Cada parte tem sua própria explicação: [o site](frontend/README.md) e [a API](backend/README.md).
 
-## O que entrou e o que ficou de fora
+| Tecnologia | Para que serve aqui |
+| --- | --- |
+| Next.js e React | Montam as páginas no servidor e cuidam da interação no navegador |
+| TypeScript | Aponta erros de tipo antes de o código ir ao ar, no site e na API |
+| PostgreSQL | Guarda catálogo, pedidos e agenda, e recusa horários que se cruzam |
+| Three.js | Desenha os óculos em 3D no configurador |
+| GSAP e Lenis | Coordenam as animações e suavizam a rolagem |
+| Zod | Confere cada dado que chega à API |
+| Blender com Python | Gera as armações, as fotos e o filme da abertura |
 
-O recorte segue o núcleo do escopo: escolher, comprar e agendar, com a parte de servidor levada a sério.
+## Como funciona por dentro
 
-**Entrou**
-- Vitrine e configurador com modelo, cor e cinco lentes. O modelo escolhido já vem marcado no agendamento.
-- Carrinho e pedido. O total é sempre calculado no servidor.
-- Agendamento sem reserva dupla e consulta por protocolo, sem conta.
-- Painel com agenda por data, pedidos, mudança de status e registro de atividade.
+- **Reserva dupla:** duas pessoas podem clicar no mesmo horário ao mesmo tempo. A API atende uma por vez para cada especialista e recalcula a grade antes de gravar. Se algo escapar, o próprio banco recusa horários que se cruzam. Um teste dispara vinte reservas simultâneas, e só uma entra.
+- **Preço no servidor:** o navegador manda só o que foi escolhido, nunca valores. O total sai dos preços do banco, e um pedido que tente informar o próprio preço é recusado.
+- **Pedido repetido:** clique duplo ou internet instável podem enviar o mesmo pedido duas vezes. Cada envio leva uma chave única, e a repetição devolve o pedido que já existe em vez de criar outro.
+- **Dados conferidos na entrada:** campos a mais, tipos errados, textos enormes e datas impossíveis são barrados antes de chegar ao banco. A resposta diz qual campo corrigir.
+- **Limite de tentativas:** reservas, pedidos, consultas e senhas têm um teto por período. A contagem fica no banco, então reiniciar o servidor não zera o limite. Falsificar o endereço de origem também não escapa dele.
+- **Privacidade no protocolo e no registro:** o código pode ser compartilhado, por isso a consulta não devolve nome nem contato. O registro de atividade guarda um código derivado do endereço de rede, nunca o endereço em si.
+- **Painel protegido:** a senha é guardada só como resumo criptográfico, e a sessão dura oito horas em um cookie assinado que o código da página não consegue ler. As etapas seguem uma ordem fixa: um horário pendente não pula direto para concluído.
+- **Defesas no navegador:** cada resposta autoriza apenas os scripts do próprio site, com um código de uso único. Outros sites não conseguem enviar formulários para a API nem exibir a loja dentro de uma moldura.
+- **Falhas previstas:** sem banco, o site abre e só a compra fica indisponível. Sem 3D, entra a foto. Se o filme não chegar em cinco segundos, uma abertura curta com letras toma o lugar dele. As mensagens de erro são claras e não revelam detalhes internos.
+- **Desempenho:** o 3D roda fora da linha principal da página, para não travar a rolagem. As fotos saem no tamanho de cada tela, e a próxima página começa a ser buscada quando o cursor chega perto do link.
+- **Acessibilidade:** menu, gavetas, configurador e formulários funcionam pelo teclado, com foco visível e atalho para o conteúdo. As mudanças de estado são anunciadas a leitores de tela, e quem pede menos movimento no sistema recebe o site sem animações.
+- **Testes de ponta a ponta:** 50 verificações sobem o site com um banco temporário, usam a API como um visitante usaria e apagam tudo no fim. Elas cobrem agenda, validação, limites, pedidos, protocolo, painel e registro.
 
-**Ficou de fora, de propósito**
-- Pagamento. O pedido é registrado e a cobrança é combinada depois de conferir a receita. O ponto de encaixe é `backend/rotas/pedidos.ts`.
-- Conta e login social. O protocolo resolve o acompanhamento.
-- IA e memória de voz reais. O site apresenta os recursos, não os executa.
-- Aviso por e-mail ou WhatsApp, e bloqueio de feriados na agenda.
+## Uso do código
 
-## Como a reserva dupla é impedida
-
-1. A transação trava a linha do especialista (`SELECT … FOR UPDATE`); quem chega depois espera.
-2. A grade é recalculada dentro da transação e o horário precisa estar livre.
-3. Se a aplicação errar, o banco recusa: `EXCLUDE USING gist` proíbe dois intervalos ativos que se cruzem para o mesmo especialista.
-
-Quem perde recebe `409`. O teste dispara 2 e depois 20 reservas simultâneas no mesmo horário.
-
-## Segurança
-
-- Entrada validada com zod, sem campos extras, corpo limitado a 8 KB.
-- Limite de tentativas no banco: 8 reservas ou pedidos a cada 10 minutos, 6 senhas a cada 15.
-- CSP com nonce por resposta, HSTS, `nosniff`, `X-Frame-Options: DENY`; escrita só da mesma origem e em JSON.
-- Senha do painel com scrypt, sessão assinada em cookie `HttpOnly`, `Secure` e `SameSite=Strict`.
-- `audit_logs` guarda ação e um código derivado do IP, nunca o IP, o nome ou o contato.
-- Atrás de proxy (Vercel, nginx), defina `PROXIES_CONFIAVEIS=1`. Com `0`, o limite de tentativas é um só para todos os visitantes.
-
-## API
-
-| rota | retorno |
-|---|---|
-| `GET /api/modelos` | modelos, cores, lentes e preços |
-| `GET /api/especialistas` | especialistas e serviços |
-| `GET /api/especialistas/{id}/horarios?data=&servico_id=` | grade do dia |
-| `POST /api/agendamentos` | `201`, ou `409` se o horário foi tomado |
-| `PATCH /api/agendamentos/{id}/status` | exige sessão; pendente → confirmado → concluído, ou cancelado |
-| `POST /api/pedidos` | `201`; repetir a mesma `chave_envio` devolve o mesmo pedido |
-| `PATCH /api/pedidos/{id}/status` | exige sessão |
-| `GET /api/protocolo/{codigo}` | andamento, sem dados pessoais |
-
-## Trocar os dados de exemplo
-
-Especialistas, serviços e preços em `backend/banco/migracoes/002_seed.sql` são fictícios. Com o banco já criado, altere direto nas tabelas `especialistas`, `servicos`, `modelos_oculos` e `lentes`. Textos dos modelos e cores: `catalogo.ts` e `capa.ts`, em `frontend/src/lib/catalogo/`. As falas sobre som, voz, câmera e microfone também são de exemplo: confira com o produto real antes de publicar.
-
-## Movimento e fluidez
-
-Caminhos a partir de `frontend/`.
-
-- `src/components/inicio/Hero.tsx`: a abertura. O Eixo se monta peça por peça, a hero se abre atrás dele e o último quadro do filme dá lugar ao óculos que segue o cursor. Dá para pular com o botão, a rolagem ou o teclado.
-- `src/lib/abertura/montagem.ts`: toca o filme da montagem com fundo transparente. Se ele não chegar em 5 s desde que a página abriu, a conexão for lenta ou o aparelho recusar o vídeo, entra a abertura curta, com as letras.
-- `src/components/base/Rolagem.tsx`: rolagem suave e os ajustes que valem para a página toda.
-- `src/components/base/Passagem.tsx`: dissolução entre páginas. Os tempos ficam em "passagens entre páginas", no `globals.css`.
-- `src/components/base/Ligacao.tsx`: link que já busca a página quando o mouse chega perto, para a troca começar na hora. Use no lugar de `next/link`.
-- `src/components/base/Revela.tsx` e `Foto.tsx`: títulos que sobem por palavra e imagens que aparecem aos poucos.
-- `src/lib/visor3d/cena3d.ts`: o 3D. Roda num worker (`cena3d.worker.ts`), fora da linha principal, para não travar a rolagem.
-- `scripts/gera-luz-rodape.mjs`: gera a luz do letreiro do rodapé (`public/veu.webp`).
-
-Quem pede menos movimento no sistema recebe o site sem animações.
-
-## Fotos e modelos 3D
-
-Os quinze óculos foram desenhados em código, em milímetros, e fotografados num estúdio virtual. Não há imagem de terceiros.
-
-```powershell
-pip install bpy pillow numpy scipy scikit-image
-python estudio/fotografar.py renders hero cenas packs
-python estudio/montagem.py renders/montagem-larga
-python estudio/montagem.py renders/montagem-alta --formato alta
-python estudio/publicar.py renders
-python estudio/exportar.py
-```
-
-- `estudio/modelos.py`: a forma de cada armação. Mudar um número ali muda foto, 3D e desenho técnico.
-- `estudio/silhuetas.py`: gera os contornos usados no menu, no agendamento e no configurador (`frontend/src/lib/catalogo/silhuetas.json`).
-- `estudio/fotografar.py`: cenas e luz. `--previa` gera versões rápidas.
-- `estudio/interior.py`: o Eixo por dentro, em 35 peças: placa, bateria, alto-falante, microfones, tampa, dobradiças, parafusos.
-- `estudio/montagem.py`: o roteiro da abertura, a 60 quadros por segundo. Os tempos de cada peça ficam no topo do arquivo; os das legendas e da janela, em `Hero.tsx`. `RITMO`, no topo do arquivo, acelera ou desacelera tudo; o mesmo valor precisa estar em `Hero.tsx`. Para uma prévia rápida: `--larg 480 --am 12 --passo .6 --fps 15`.
-- `estudio/publicar.py`: converte tudo para `frontend/public/` e grava a versão dos filmes em `frontend/src/lib/abertura/filmes.json`, para o navegador não mostrar um filme antigo. Os filmes da abertura precisam do [ffmpeg](https://ffmpeg.org) instalado.
-- `estudio/exportar.py`: gera `frontend/public/modelos/*.glb` e `frontend/src/lib/catalogo/medidas.json`. Aceita nomes, para não refazer todos: `python estudio/exportar.py vertice arco`. Os arquivos publicados ainda passaram por `dedup`, `weld` e `quantize` do [gltf-transform](https://gltf-transform.dev), que reduz o peso; sem esse passo funcionam igual, só ficam maiores.
-
-Para acrescentar uma armação: descreva a forma em `modelos.py`, rode `silhuetas.py`, `exportar.py nome`, `fotografar.py renders packs:nome capa` e `publicar.py renders`; depois preencha `catalogo.ts` e `capa.ts` em `frontend/src/lib/catalogo/` e crie um arquivo novo em `backend/banco/migracoes/` com o preço, e rode `npm run preparar`.
-#   V e k t o r L e n s  
- 
+Este código está aqui só para ser visto, como portfólio. Todos os direitos são reservados. Ele não pode ser copiado, modificado nem publicado sem autorização do autor.
