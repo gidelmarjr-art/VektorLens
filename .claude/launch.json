@@ -1,0 +1,7 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "vektorlens", "runtimeExecutable": "npm", "runtimeArgs": ["run", "dev", "--", "-p", "3017"], "port": 3017 },
+    { "name": "vektorlens-producao", "runtimeExecutable": "npm", "runtimeArgs": ["run", "start", "--", "-p", "3018"], "port": 3018 }
+  ]
+}
