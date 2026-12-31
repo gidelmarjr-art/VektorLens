@@ -12,23 +12,25 @@ export function Topo() {
   const rota = usePathname();
   const home = rota === "/";
   const [passou, setPassou] = useState(!home);
-  const [desceu, setDesceu] = useState(false);
+  const [rolou, setRolou] = useState(false);
+  const [nome, setNome] = useState(false); // o nome grande da hero já passou por baixo da barra: o pequeno toma o lugar dele
   const aberto = painel === "menu";
   const nav = useRef<HTMLElement>(null);
   const n = pronto ? itens.reduce((s, i) => s + i.quantidade, 0) : 0;
 
   useEffect(() => {
-    let y0 = scrollY, lim = 8;
-    const mede = () => { lim = home ? (document.querySelector<HTMLElement>(".hero")?.offsetHeight ?? 0) - 80 : 8; f(); };
+    const grande = home ? document.querySelector<HTMLElement>(".hero-marca") : null;
+    let lim = 0;
+    const mede = () => { lim = (document.querySelector<HTMLElement>(".hero")?.offsetHeight ?? 0) - 70; f(); };
     const f = () => {
-      setPassou(!home || scrollY > lim);
-      if (Math.abs(scrollY - y0) > 6) { setDesceu(scrollY > y0 && scrollY > (home ? lim : 200)); y0 = scrollY; }
+      setRolou(scrollY > 4); setPassou(!home || scrollY > lim);
+      setNome(!!grande && grande.getBoundingClientRect().bottom < 74);
     };
     mede(); addEventListener("scroll", f, { passive: true }); addEventListener("resize", mede);
     return () => { removeEventListener("scroll", f); removeEventListener("resize", mede); };
   }, [home]);
   // fecha no instante da troca de página, junto com a dissolução; o clique num link não fecha antes para não abrir um buraco
-  useLayoutEffect(() => { abrir(null); setDesceu(false); }, [rota, abrir]);
+  useLayoutEffect(() => { abrir(null); }, [rota, abrir]);
   useEffect(() => {
     if (!aberto) return;
     const f = (e: KeyboardEvent) => e.key === "Escape" && abrir(null);
@@ -39,14 +41,14 @@ export function Topo() {
   return (
     <>
       <div className={`veu ${painel ? "sim" : ""} ${painel && !aberto ? "alto" : ""}`} onClick={() => abrir(null)} />
-      <header className={`topo ${passou ? "passou" : ""} ${desceu && !aberto ? "desceu" : ""} ${aberto ? "aberto" : ""}`}>
+      <header className={`topo ${rolou ? "rolou" : ""} ${nome ? "nome" : ""} ${passou ? "passou" : ""} ${aberto ? "aberto" : ""}`}>
         <div className="topo-esq">
           <button className="botao-menu" aria-expanded={aberto} aria-controls="navegacao" onClick={() => abrir(aberto ? null : "menu")}>
             <span>{aberto ? "Fechar" : "Menu"}</span><Cruz />
           </button>
           <Ligacao href="/colecao" className="risco">Ver coleção</Ligacao>
         </div>
-        <Ligacao href="/" className="topo-marca" aria-label="VektorLens, início" tabIndex={passou || aberto ? 0 : -1}><Marca id="t" /></Ligacao>
+        <Ligacao href="/" className="topo-marca" aria-label="VektorLens, início" tabIndex={passou || nome || aberto ? 0 : -1}><Marca id="t" /></Ligacao>
         <div className="topo-dir">
           <button className="risco so-largo" onClick={() => provar(null)}>Agendar prova</button>
           <button className="risco" onClick={() => abrir("carrinho")}>Carrinho ({n})</button>

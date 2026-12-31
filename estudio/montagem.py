@@ -12,6 +12,7 @@ DUR = 5.4                 # segundos da coreografia, até a pose final
 RITMO = 1.2               # o filme passa a coreografia nesta velocidade (o mesmo valor está em frontend/src/components/inicio/Hero.tsx)
 # formato: (largura do quadro em relação ao da hero, altura sobre largura, pixels de largura). O centro é sempre o da hero.
 FORMATOS = {"larga": (1.05, .77, 1920), "alta": (.44, 2.24, 864)}
+ABRE = {"alta": (.7867, 3.4, 4.9)}   # no celular a lente abre no fim, até esta largura, para a armação terminar inteira na tela: 103.84vw do filme / 132vw da hero (globals.css)
 E = .1
 
 
@@ -152,7 +153,7 @@ def palco(larg, am, formato, faz):
              (luz((5, -15, -20), (-2, 2, 4), 22, 1, tamy=5, cor=(.8, .93, 1)), 1100)]           # brilho perto do acetato, para a face preta não ficar chapada
     interior.sem_lente(faixas + [o for o, _ in extra])      # nas lentes, só o rebatedor e a luz de cima, que são macios
     carta = cartao(30, 20); extra_carta = carta["forca"]
-    cam = camera((0, -110, 4), (0, 0, .2), 178 / k); cam.data.sensor_fit = "HORIZONTAL"; cam.data.dof.use_dof = True; fundo = bpy.context.scene.world.node_tree.nodes["Map Range"]
+    cam = camera((0, -110, 4), (0, 0, .2), 178 / k); cam.data.sensor_fit = "HORIZONTAL"; k_quadro = k; cam.data.dof.use_dof = True; fundo = bpy.context.scene.world.node_tree.nodes["Map Range"]
     alto = fundo.inputs[4].default_value; baixo = fundo.inputs[3].default_value; fixas = [(o, o.data.energy) for o in bpy.data.objects if o.type == "LIGHT" and o not in [e[0] for e in extra]]
     def acende(t, m):
         d = cam.data.dof; k = suave(trecho(t, 1.6, 3.3)); d.focus_distance = 110 + m.foco; d.aperture_fstop = mistura(.26, .5, k); d.use_dof = t < 4.4
@@ -161,6 +162,7 @@ def palco(larg, am, formato, faz):
         for i, (o, w) in enumerate(extra): o.data.energy = w * (x if i != 3 else g * (1 - suave(trecho(t, 2.55, 3.35))))
         for o, w in fixas: o.data.energy = w * g
         # o rebatedor fica onde as faces planas espelham a câmera: o degradê corre pelo acetato enquanto o conjunto gira
+        if formato in ABRE: f, i, j = ABRE[formato]; cam.data.lens = 178 / mistura(k_quadro, f, suave(trecho(t, i, j)))
         n = m.raiz(t).to_3x3() @ Vector((0, -1, 0)); n.normalize(); v = Vector((0, 1, 0)); r = v - 2 * v.dot(n) * n
         o = carta["ob"]; o.location = r * 44; o.rotation_euler = (-r).to_track_quat("Z", "X").to_euler(); o.location += o.rotation_euler.to_matrix() @ Vector((mistura(-11, 10, trecho(t, .2, 4.2)), 4, 0))
         extra_carta.default_value = CARTA * g * (1 - suave(trecho(t, 3.7, 4.8)))

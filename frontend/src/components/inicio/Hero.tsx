@@ -60,11 +60,15 @@ export function Hero() {
     let antes: Promise<unknown> = Promise.resolve(); // o filme da abertura vem primeiro: os outros quadros esperam para não disputar a conexão
 
     const toque = matchMedia("(hover: none)").matches;
-    const move = (e: PointerEvent) => { if (e.pointerType === "mouse") alvo = (e.clientX / innerWidth) * (N - 1); };
+    // quantos quadros o óculos pode virar para cada lado sem a haste sair da tela: todos na tela larga, menos quando o quadro passa dela
+    let volta = (N - 1) / 2;
+    const mede = () => { const r = cv.offsetWidth / document.documentElement.clientWidth; volta = r <= 1 ? (N - 1) / 2 : Math.max(5, Math.min((N - 1) / 2, 6 + (.98 / r - .73) / .0345)); };
+    mede(); addEventListener("resize", mede);
+    const move = (e: PointerEvent) => { if (e.pointerType === "mouse") alvo = (N - 1) / 2 + (e.clientX / innerWidth * 2 - 1) * volta; };
     let livre = false, embalo = 0; // o óculos só passa a seguir o cursor depois da abertura, e pega embalo aos poucos
     const tique = (t: number) => {
       if (!livre) return;
-      if (toque) alvo = (N - 1) / 2 + Math.sin(t * .55) * 9;
+      if (toque) alvo = (N - 1) / 2 + Math.sin(t * .55) * Math.min(9, volta);
       if (Math.abs(alvo - atual) < .01) return;
       embalo = Math.min(1, embalo + .018); atual += (alvo - atual) * .085 * embalo; pinta();
     };
@@ -140,7 +144,7 @@ export function Hero() {
       else curta();
     }
     if (!parado) Promise.all([central, antes]).then(async () => { for (const passo of [8, 4, 2, 1]) { if (morto) return; await Promise.all([...Array(N).keys()].filter((i) => i % passo === 0 && !quadros[i]).map(carrega)); } });
-    return () => { morto = true; encerra(); removeEventListener("pointermove", move); gsap.ticker.remove(tique); pausarRolagem(false); };
+    return () => { morto = true; encerra(); removeEventListener("pointermove", move); removeEventListener("resize", mede); gsap.ticker.remove(tique); pausarRolagem(false); };
   }, { scope: r });
 
   const palavras = (t: string) => t.split(" ").map((p, i) => <span className="pal" key={i}><span>{p}</span>{" "}</span>);

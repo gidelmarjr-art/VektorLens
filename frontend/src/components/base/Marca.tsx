@@ -17,17 +17,18 @@ const X: number[] = [];
 let x = 0;
 for (const l of LETRAS) { X.push(x); x += l.w + 13; }
 export const LARGURA = x - 13;
+const PASSA = "VKRN"; // letras de traço inclinado, que sobram para fora da altura e precisam do recorte
 
 export function Marca({ className, id = "m", animada = false }: { className?: string; id?: string; animada?: boolean }) {
   return (
-    <svg className={className} viewBox={`0 0 ${LARGURA} 100`} role="img" aria-label="VektorLens" fill="none" stroke="currentColor" strokeWidth={s}>
+    <svg className={className} viewBox={`0 0 ${LARGURA} 100`} role="img" aria-label="VektorLens" fill="none" stroke="currentColor" strokeWidth={s} overflow="visible">
       <defs>
         {LETRAS.map((l, i) => (
           <clipPath key={i} id={`${id}${i}`}><rect x={0} y={0} width={l.w} height={100} /></clipPath>
         ))}
       </defs>
       {LETRAS.map((l, i) => (
-        <g key={i} transform={`translate(${X[i]} 0)`} clipPath={`url(#${id}${i})`}>
+        <g key={i} transform={`translate(${X[i]} 0)`} clipPath={animada || PASSA.includes(l.c) ? `url(#${id}${i})` : undefined /* o recorte cai em pixel inteiro e comeria a base do O e do S no logo pequeno */}>
           <g data-letra={animada ? "" : undefined}>
             {l.d.map((d) => <path key={d} d={d} />)}
             {l.o && <path className="cruz" d="M50,41 V59 M41,50 H59" strokeWidth={3.2} />}
