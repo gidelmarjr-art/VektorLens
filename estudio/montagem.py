@@ -8,7 +8,8 @@ from mathutils import Matrix, Vector
 import cena, interior, malha, modelos
 from cena import luz, camera
 
-DUR = 5.4                 # segundos até a pose final
+DUR = 5.4                 # segundos da coreografia, até a pose final
+RITMO = 1.2               # o filme passa a coreografia nesta velocidade (o mesmo valor está em src/components/inicio/Hero.tsx)
 # formato: (largura do quadro em relação ao da hero, altura sobre largura, pixels de largura). O centro é sempre o da hero.
 FORMATOS = {"larga": (1.05, .77, 1920), "alta": (.44, 2.24, 864)}
 E = .1
@@ -170,11 +171,11 @@ def palco(larg, am, formato, faz):
 if __name__ == "__main__":
     a = argparse.ArgumentParser(); a.add_argument("saida"); a.add_argument("--formato", default="larga", choices=FORMATOS); a.add_argument("--larg", type=int); a.add_argument("--fps", type=int, default=60); a.add_argument("--am", type=int, default=64)
     a.add_argument("--quadros"); a.add_argument("--de", type=int, default=0); a.add_argument("--ate", type=int); a.add_argument("--passo", type=float, default=.28); o = a.parse_args()
-    sys.argv = [sys.argv[0], o.saida]; os.makedirs(o.saida, exist_ok=True); n = round(DUR * o.fps)
+    sys.argv = [sys.argv[0], o.saida]; os.makedirs(o.saida, exist_ok=True); n = round(DUR / RITMO * o.fps)
     qs = [int(q) for q in o.quadros.split(",")] if o.quadros else sorted(range(o.de, (n if o.ate is None else o.ate) + 1), key=lambda q: next(k for k, s in enumerate((32, 16, 8, 4, 2, 1)) if q % s == 0))   # primeiro os quadros espaçados: dá para conferir cedo
     sc, acende = palco(o.larg or FORMATOS[o.formato][2], o.am, o.formato, lambda: Montagem(o.passo, o.formato == "alta")); m = acende.montagem; t0 = time.time(); f = 0
     for q in qs:
         arq = f"{o.saida}/q-{q:04d}.png"
         if os.path.exists(arq): continue
-        t = q / o.fps; m.pose(t); acende(t, m); cena.salva(arq); f += 1
+        t = q / o.fps * RITMO; m.pose(t); acende(t, m); cena.salva(arq); f += 1
         if f % 25 == 0 or o.quadros: print(f"{q}/{n} {(time.time() - t0) / f:.2f}s por quadro", flush=True)

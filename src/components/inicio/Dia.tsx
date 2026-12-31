@@ -15,6 +15,7 @@ const CENAS = [
   { h: "18:05", q: "Toca o disco de ontem.", a: "Voltando da quarta faixa, volume baixo.", alt: "Zênite dourado sob a luz do fim da tarde" },
   { h: "21:45", q: "Guarda o que ficou pendente.", a: "Três itens guardados. Eu lembro você amanhã às sete.", alt: "Órbita tartaruga sobre uma mesa escura à noite" },
 ];
+const ACORDA = 300; // o relógio da abertura corre das 05:00 até a primeira cena
 const min = (h: string) => Number(h.slice(0, 2)) * 60 + Number(h.slice(3));
 const fmt = (m: number) => `${String(Math.floor(m / 60) % 24).padStart(2, "0")}:${String(Math.floor(m) % 60).padStart(2, "0")}`;
 
@@ -29,27 +30,39 @@ export function Dia() {
   const vaiRef = useRef<(n: number) => void>(() => {});
 
   const { contextSafe } = useGSAP(() => {
-    const hora = r.current!.querySelector(".dia-hora")!;
-    if (semMovimento()) { r.current!.classList.add("aberto"); return; }
-    gsap.set(".dia-foto:first-child", { clipPath: "inset(50% 50% 50% 50%)" });
-    const a = r.current!.getBoundingClientRect(), b = hora.getBoundingClientRect();
-    gsap.set(hora, { opacity: 0, y: a.top + a.height / 2 - b.top - b.height / 2 });
-    gsap.set(".dia-fala .pal, .dia-fala svg", { opacity: 0 }); gsap.set(".dia-baixo, .dia-seta", { opacity: 0 });
+    const el = r.current!, hora = el.querySelector<HTMLElement>(".dia-hora")!, foto = el.querySelector<HTMLElement>(".dia-foto")!, mostrador = el.querySelector<HTMLElement>(".dia-relogio")!;
+    const [pHora, pMin] = el.querySelectorAll<HTMLElement>(".dia-ponteiro");
+    if (semMovimento()) { el.classList.add("aberto"); return; }
+    // o relógio inteiro sai do mesmo número de minutos: dígitos e ponteiros nunca se desencontram
+    const marca = () => { const m = relogio.current.m; hora.textContent = fmt(m); pHora.style.rotate = `${m / 2}deg`; pMin.style.rotate = `${m * 6}deg`; };
+    // os dígitos nascem grandes no centro do mostrador e depois sobem para o lugar deles, em cima da pergunta
+    const centra = () => {
+      gsap.set(hora, { y: 0, scale: 1 });
+      const a = el.getBoundingClientRect(), b = hora.getBoundingClientRect();
+      gsap.set(hora, { y: a.top + a.height / 2 - b.top - b.height / 2, scale: mostrador.offsetWidth * .19 / parseFloat(getComputedStyle(hora).fontSize) });
+    };
+    // recorte escrito à mão, e não por tween de clip-path: o navegador encurta "inset(50% 50% 50% 50%)" para "inset(50%)" e só um lado andaria
+    const sobe = { p: 0 }, recorta = () => { foto.style.clipPath = `inset(${(1 - sobe.p) * 100}% 0% 0% 0%)`; };
+    relogio.current.m = ACORDA; travado.current = true; marca(); recorta(); centra();
+    gsap.set(".dia-fala .pal, .dia-fala svg, .dia-baixo, .dia-seta", { opacity: 0 });
+    gsap.set(".dia-foto:first-child img", { scale: 1.16 });
+    gsap.fromTo(".dia-num, .dia-aro, .dia-ponteiro, .dia-hora", { opacity: 0 }, { opacity: 1, duration: .6, stagger: .03, ease: "none", scrollTrigger: { trigger: el, start: "top 72%", once: true } });
+    let comecou = false;
     ScrollTrigger.create({
-      trigger: r.current, start: "top 58%", once: true,
+      // só anda quando o centro do mostrador já está bem dentro da tela
+      trigger: mostrador, start: "center 68%", once: true, onRefresh: () => { if (!comecou) centra(); },
       onEnter: () => {
-        const tl = gsap.timeline({ onComplete: () => { r.current?.classList.add("aberto"); abertura.current = null; segue(); } });
-        abertura.current = tl; travado.current = true;
-        tl.fromTo(".dia-num", { opacity: 0 }, { opacity: 1, duration: .5, stagger: .05, ease: "none" }, 0)
-          .fromTo(".dia-hora", { opacity: 0 }, { opacity: 1, duration: .4 }, .1)
-          .to(relogio.current, { m: min(CENAS[0].h), duration: 1.3, ease: "power3.inOut", onUpdate: () => { hora.textContent = fmt(relogio.current.m); } }, .1)
-          .to(".dia-num", { opacity: 0, duration: .4, ease: "none" }, 1.35)
-          .to(".dia-foto:first-child", { clipPath: "inset(0% 0% 0% 0%)", duration: 1.1, ease: "expo.inOut" }, 1.05)
-          .fromTo(".dia-foto:first-child img", { scale: 1.18 }, { scale: 1, duration: 1.4, ease: "power3.out" }, 1.3)
-          .to(".dia-hora", { y: 0, duration: .9, ease: "power3.inOut" }, 1.2)
-          .to(".dia-fala svg", { opacity: 1, duration: .4, ease: "none" }, 2.2)
-          .to(".dia-fala.sim .pal", { opacity: 1, duration: .45, stagger: .045, ease: "none" }, 1.95)
-          .to(".dia-baixo, .dia-seta", { opacity: 1, duration: .5 }, 2.2);
+        comecou = true;
+        const tl = gsap.timeline({ onComplete: () => { el.classList.add("aberto"); abertura.current = null; segue(); } });
+        abertura.current = tl;
+        tl.to(relogio.current, { m: min(CENAS[0].h), duration: 2.3, ease: "power1.inOut", onUpdate: marca }, .25)
+          .to(".dia-relogio", { opacity: 0, duration: .45, ease: "none" }, 2.75)
+          .to(sobe, { p: 1, duration: 1.25, ease: "power4.inOut", onUpdate: recorta }, 2.35)
+          .to(".dia-foto:first-child img", { scale: 1, duration: 1.7, ease: "power3.out" }, 2.75)
+          .to(hora, { y: 0, scale: 1, duration: 1.05, ease: "power3.inOut" }, 2.5)
+          .to(".dia-fala.sim .pal", { opacity: 1, duration: .45, stagger: .045, ease: "none" }, 3.3)
+          .to(".dia-fala svg", { opacity: 1, duration: .4, ease: "none" }, 3.55)
+          .to(".dia-baixo, .dia-seta", { opacity: 1, duration: .5 }, 3.55);
       },
     });
   }, { scope: r });
@@ -80,7 +93,11 @@ export function Dia() {
       <div className="dia-fotos">{CENAS.map((c, i) => <div key={c.h} className={`dia-foto ${i === k ? "sim" : ""}`}><Image src={`/fotos/dia-${i + 1}.jpg`} alt={i === k ? c.alt : ""} fill sizes="100vw" loading={i ? "lazy" : "eager"} /></div>)}</div>
       <div className="dia-sombra" />
       <h2>Um dia com VektorLens</h2>
-      <ol className="dia-relogio" aria-hidden>{[...Array(12)].map((_, i) => <li key={i} className="dia-num" style={{ "--a": `${i * 30}deg` } as React.CSSProperties}><span>{String(i).padStart(2, "0")}</span></li>)}</ol>
+      <div className="dia-relogio" aria-hidden>
+        <svg className="dia-aro" viewBox="-100 -100 200 200"><circle r="86" pathLength="360" strokeDasharray=".5 5.5" strokeDashoffset=".25" strokeWidth="2.4" /><circle r="85" pathLength="360" strokeDasharray=".7 29.3" strokeDashoffset=".35" strokeWidth="4.6" /></svg>
+        <ol>{[...Array(12)].map((_, i) => <li key={i} className="dia-num" style={{ "--a": `${i * 30}deg` } as React.CSSProperties}><span>{String(i).padStart(2, "0")}</span></li>)}</ol>
+        <i className="dia-ponteiro" /><i className="dia-ponteiro minuto" />
+      </div>
       <div className="dia-centro">
         <p className="dia-hora">07:10</p>
         <div className="dia-falas" aria-live="polite">{CENAS.map((c, i) => <div key={c.h} className={`dia-fala ${i === k ? "sim" : ""}`} aria-hidden={i !== k}><p className="q">{pal(c.q)}</p><Cruz /><p className="a">{pal(c.a)}</p></div>)}</div>

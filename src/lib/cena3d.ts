@@ -122,9 +122,16 @@ export function criarCena(tela: HTMLCanvasElement | OffscreenCanvas, op: Medida 
       rend.autoClear = false; rend.render(cena2, cam2);
     }
   }
+  /** De lado, as hastes saem do quadro: o giro passa a ser em torno do meio do óculos e, se ainda faltar largura, a câmera recua o necessário. */
+  function cabe(giro: number) {
+    const u = atual?.userData as { x: number; frente: number; fundo: number } | undefined; if (!u) return { x: 0, z: perto };
+    const s = Math.sin(giro), c = Math.cos(giro), x = -(u.frente + u.fundo) / 2 * s * Math.abs(s), tan = Math.tan((cam.fov * Math.PI) / 360) * cam.aspect * .95; let z = perto;
+    for (const px of [-u.x, u.x]) for (const pz of [u.frente, u.fundo]) z = Math.max(z, 2.2 + pz * c - px * s + Math.abs(px * c + pz * s + x) / tan);
+    return { x, z };
+  }
   function posa() {
-    const p = vinda.x, v = 1 - p;
-    eixo.rotation.set(.05 + giroX.x + v * 1.22, giroY.x, 0); eixo.position.set(0, -.1 - v * 1.1 + desce * pouso.x, 2.2); cam.position.z = perto + (longe - perto) * pouso.x;
+    const p = vinda.x, v = 1 - p, q = cabe(giroY.x);
+    eixo.rotation.set(.05 + giroX.x + v * 1.22, giroY.x, 0); eixo.position.set(q.x, -.1 - v * 1.1 + desce * pouso.x, 2.2); cam.position.z = q.z + (longe - q.z) * pouso.x;
     chao.opacity = .5 * Math.max(0, p * 1.6 - .6) * (1 - Math.min(1, Math.abs(Math.sin(giroY.x)) * .5));
   }
   function medir(m: Medida) {
@@ -175,7 +182,7 @@ export function criarCena(tela: HTMLCanvasElement | OffscreenCanvas, op: Medida 
       const n = ++pedido;
       if (!modelos.has(slug)) modelos.set(slug, carregador.loadAsync(`${base}/modelos/${slug}.glb`).then((g) => {
         const cx = new T.Group(); cx.add(g.scene); const b = new T.Box3().setFromObject(g.scene);
-        const pe = Math.max(b.min.y, -2.6); g.scene.position.set(0, -(b.max.y + pe) / 2, 0); cx.userData.h = b.max.y - pe; return cx;
+        const pe = Math.max(b.min.y, -2.6); g.scene.position.set(0, -(b.max.y + pe) / 2, 0); cx.userData = { h: b.max.y - pe, x: Math.max(-b.min.x, b.max.x), frente: b.max.z, fundo: b.min.z }; return cx;
       }));
       let modelo: T.Group;
       try { [modelo] = await Promise.all([modelos.get(slug)!, cor === "tartaruga" || cor === "ouro" ? pedirTartaruga() : null]); } catch (e) { modelos.delete(slug); tartaruga = null; throw e; }

@@ -130,8 +130,8 @@ body:has(.hero.entrando) .topo { opacity: 0; animation: mostra-seguro .01s 14s f
 @keyframes gira { to { rotate: 360deg; } }
 .chave { position: relative; }
 .chave button { font: inherit; letter-spacing: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .14em; }
-.balao { position: absolute; left: 50%; bottom: calc(100% + 6px); display: flex; gap: 10px; align-items: center; padding: 11px 14px; border-radius: 12px; background: var(--nevoa); translate: -50% 0; opacity: 0; transform: translateY(8px) scale(.94); transform-origin: 50% 100%; pointer-events: none; transition: opacity .2s, transform .35s var(--sai); }
-.foco .balao { opacity: 1; transform: none; }
+.balao { position: absolute; left: 50%; bottom: calc(100% + 6px); display: flex; gap: 10px; align-items: center; padding: 11px 14px; border-radius: 12px; background: var(--nevoa); opacity: 0; transform: translate(-50%, 8px) scale(.94); transform-origin: 50% 100%; pointer-events: none; transition: opacity .2s, transform .35s var(--sai); }
+.foco .balao { opacity: 1; transform: translate(-50%, 0); } /* só "transform": na mesma regra, o compilador descarta o "translate" */
 .balao i { width: 20px; height: 20px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgb(16 25 28 / .14); }
 .balao svg { width: 58px; stroke-width: 2.4; }
 .mini-trilho { position: absolute; inset: 0; pointer-events: none; }
@@ -150,11 +150,15 @@ body:has(.hero.entrando) .topo { opacity: 0; animation: mostra-seguro .01s 14s f
 .dia-foto:last-child::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgb(8 14 16 / .8) 34%, rgb(8 14 16 / 0) 52%); }
 .dia-sombra { position: absolute; inset: 0; z-index: 4; pointer-events: none; background: linear-gradient(rgb(16 25 28 / .74), rgb(16 25 28 / .5) 34%, rgb(16 25 28 / 0) 58%, rgb(16 25 28 / 0) 76%, rgb(16 25 28 / .5)); }
 .dia h2 { position: absolute; z-index: 5; left: 0; right: 0; top: 42px; text-align: center; font-size: 22px; letter-spacing: -.005em; }
-.dia-relogio { position: absolute; z-index: 5; left: 50%; top: 50%; pointer-events: none; }
-.dia-num { position: absolute; font-size: 15px; font-variant-numeric: tabular-nums; opacity: 0; transform: rotate(var(--a)) translateY(calc(min(34svh, 40vw) * -1)) rotate(calc(var(--a) * -1)); }
-.dia-num span { position: absolute; translate: -50% -50%; color: #b9c6c7; }
+.dia-relogio { --r: min(37svh, 42vw); position: absolute; z-index: 5; left: 50%; top: 50%; width: calc(var(--r) * 2); height: calc(var(--r) * 2); margin: calc(var(--r) * -1) 0 0 calc(var(--r) * -1); pointer-events: none; }
+.dia.aberto .dia-relogio { visibility: hidden; }
+.dia-aro { width: 100%; height: 100%; fill: none; stroke: rgb(247 249 248 / .55); }
+.dia-num { position: absolute; left: 50%; top: 50%; font: 300 clamp(17px, 1.5vw, 26px)/1 var(--display); font-variant-numeric: tabular-nums; transform: rotate(var(--a)) translateY(calc(var(--r) * -.96)) rotate(calc(var(--a) * -1)); }
+.dia-num span { position: absolute; translate: -50% -50%; }
+.dia-ponteiro { position: absolute; left: 50%; bottom: 50%; width: 5px; height: calc(var(--r) * .68); margin-left: -2.5px; transform-origin: 50% 100%; } .dia-ponteiro::before { content: ""; position: absolute; inset: 0 0 auto; height: calc(var(--r) * .17); border-radius: 3px; background: var(--pagina); }
+.dia-ponteiro.minuto { width: 3px; margin-left: -1.5px; height: calc(var(--r) * .8); } .dia-ponteiro.minuto::before { height: calc(var(--r) * .29); background: var(--marca); }
 .dia-centro { position: absolute; z-index: 5; left: 0; right: 0; top: 96px; text-align: center; padding: 0 var(--m); }
-.dia-hora { font-size: 18px; font-variant-numeric: tabular-nums; }
+.dia-hora { font: 300 22px/1.2 var(--display); font-variant-numeric: tabular-nums; }
 .dia-falas { display: grid; margin-top: 16px; }
 .dia-fala { grid-area: 1 / 1; visibility: hidden; opacity: 0; display: grid; justify-items: center; align-content: start; gap: 13px; transition: opacity .3s, visibility 0s .3s; }
 .dia-fala.sim { visibility: visible; opacity: 1; transition: none; }
@@ -174,13 +178,13 @@ body:has(.hero.entrando) .topo { opacity: 0; animation: mostra-seguro .01s 14s f
 .montar { padding-top: var(--sec); }
 .titulo { text-align: center; padding: 0 var(--m); }
 .titulo p { margin-top: 16px; font-size: 18px; }
-.palco { position: relative; margin: 0 auto; width: min(100% - 40px, 1281px); height: clamp(330px, 34vw, 467px); }
+.palco { position: relative; width: 100%; height: clamp(330px, 34vw, 467px); } /* de ponta a ponta: de lado, as hastes passam muito da largura da frente */
 .tela { position: absolute; inset: 0; opacity: 0; transition: opacity .8s; } .palco canvas { width: 100%; height: 100%; touch-action: pan-y; cursor: grab; }
 .palco canvas:active { cursor: grabbing; }
 .pronto .tela { opacity: 1; }
 .capa-3d { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; transition: opacity .8s; } .capa-3d img { object-fit: cover; } .pronto .capa-3d { opacity: 0; }
 .palco > img { object-fit: contain; mix-blend-mode: multiply; }
-.sol { position: absolute; left: 50%; bottom: 6px; translate: -50% 0; display: flex; align-items: center; gap: 14px; font-size: 14px; white-space: nowrap; opacity: 0; transform: translateY(8px); transition: opacity .35s, transform .5s var(--sai); } .sol.sim { opacity: 1; transform: none; }
+.sol { position: absolute; left: 50%; bottom: 6px; display: flex; align-items: center; gap: 14px; font-size: 14px; white-space: nowrap; opacity: 0; transform: translate(-50%, 8px); transition: opacity .35s, transform .5s var(--sai); } .sol.sim { opacity: 1; transform: translate(-50%, 0); }
 input[type=range] { appearance: none; width: 190px; height: 28px; background: linear-gradient(var(--tinta), var(--tinta)) 50% / 100% 1px no-repeat; cursor: pointer; }
 input[type=range]::-webkit-slider-thumb { appearance: none; width: 22px; height: 22px; border-radius: 50%; background: var(--marca); border: 1px solid var(--tinta); }
 input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 50%; background: var(--marca); border: 1px solid var(--tinta); }
@@ -376,6 +380,8 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
   .foto[loading=lazy]:not(.ja, .ok) { opacity: 0; animation: chega .5s 8s forwards; } @keyframes chega { to { opacity: 1; } }
 }
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  /* o dia começa no relógio: sem isto a foto pronta piscava antes de a página ganhar vida */
+  .dia:not(.aberto) .dia-foto:first-child { clip-path: inset(100% 0% 0% 0%); } .dia:not(.aberto) :is(.dia-hora, .dia-aro, .dia-num, .dia-ponteiro, .dia-fala .pal, .dia-fala svg, .dia-baixo, .dia-seta) { opacity: 0; }
   .revela .pal > span { transform: translateY(116%); } .revela .sobe { opacity: 0; transform: translateY(16px); }
   .revela.viu .pal > span { transform: none; transition: transform 1s var(--sai) calc(var(--i) * 50ms); }
   .revela.viu .sobe { opacity: 1; transform: none; transition: opacity .8s .22s, transform 1s var(--sai) .22s, background-size .45s var(--sai); } .revela.viu .sobe + .sobe { transition-delay: .32s, .32s, 0s; }
