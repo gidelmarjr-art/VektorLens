@@ -54,7 +54,7 @@ export function Frase() {
       <div className="mini-trilho">
         <Ligacao href="/colecao" className="mini">
           <span className="mini-fotos">{MODELOS.map((m, k) => <Image key={m.slug} className={k === i ? "sim" : ""} src={foto(m.slug, CAPA[m.slug], "perfil")} alt="" width={548} height={308} sizes="274px" />)}</span>
-          <span className="mini-leg">Ver a coleção <small>10 modelos</small></span>
+          <span className="mini-leg">Ver a coleção <small>{MODELOS.length} modelos</small></span>
         </Ligacao>
       </div>
     </section>

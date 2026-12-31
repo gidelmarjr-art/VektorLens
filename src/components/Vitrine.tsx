@@ -52,7 +52,7 @@ export function Vitrine({ inicial = "grau", titulo, nivel = 2 }: { inicial?: Uso
       <div className="grade">
         {MODELOS.map((m, i) => <Peca key={m.slug} m={m} uso={uso} ordem={i % 3} prioridade={nivel === 1 && i < 3} />)}
         <button className="peca-larga" onClick={() => provar(null)}>
-          <i><Foto src="/fotos/colecao.jpg" alt="Os dez modelos abertos, vistos de cima" fill sizes="(max-width:700px) 100vw, 66vw" /></i>
+          <i><Foto src="/fotos/colecao.jpg" alt="Os quinze modelos abertos, vistos de cima" fill sizes="(max-width:900px) 120vw, 100vw" /></i>
           <span><strong>Na dúvida entre dois?</strong><u>Prove até cinco numa visita</u></span>
         </button>
       </div>

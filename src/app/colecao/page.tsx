@@ -3,13 +3,13 @@ import { Vitrine } from "@/components/Vitrine";
 import { Passagem } from "@/components/Passagem";
 import { Rodape } from "@/components/Rodape";
 
-export const metadata: Metadata = { title: "Coleção", description: "Dez armações VektorLens em acetato e metal, de grau ou solares." };
+export const metadata: Metadata = { title: "Coleção", description: "Quinze armações VektorLens em acetato e metal, de grau ou solares." };
 
 export default async function Colecao({ searchParams }: { searchParams: Promise<{ lente?: string | string[] }> }) {
   const solar = (await searchParams).lente === "solar";
   return (
     <Passagem>
-      <main id="conteudo" className="pagina"><Vitrine nivel={1} titulo="Dez armações" inicial={solar ? "solar" : "grau"} /></main>
+      <main id="conteudo" className="pagina"><Vitrine nivel={1} titulo="Quinze armações" inicial={solar ? "solar" : "grau"} /></main>
       <Rodape />
     </Passagem>
   );

@@ -110,12 +110,12 @@ def frente_sdf(m, passo=0.35):
     if m["tipo"] == "acetato":
         XX = X[:, None, :]; ZZ = Z[:, None, :]
         px0 = m["DBL"] / 2 - 1.0
-        a = np.radians(28)
-        dx, dy, dz = XX - px0, Y - (h + 2.6), ZZ - (-2.5)
+        a = np.radians(28); pz, pr = m.get("plaqueta", (-2.5, 6.2))
+        dx, dy, dz = XX - px0, Y - (h + 2.6), ZZ - pz
         inc = np.radians(14)
         dx, dz = dx * np.cos(inc) + dz * np.sin(inc), -dx * np.sin(inc) + dz * np.cos(inc)
         u, v = dx * np.cos(a) - dy * np.sin(a), dx * np.sin(a) + dy * np.cos(a)
-        rr = np.array([1.5, 3.6, 6.2])
+        rr = np.array([1.5, 3.6, pr])
         k0 = np.sqrt((u / rr[0]) ** 2 + (v / rr[1]) ** 2 + (dz / rr[2]) ** 2)
         k1 = np.sqrt((u / rr[0] ** 2) ** 2 + (v / rr[1] ** 2) ** 2 + (dz / rr[2] ** 2) ** 2) + 1e-6
         F = smin(F, k0 * (k0 - 1) / k1, 2.2)

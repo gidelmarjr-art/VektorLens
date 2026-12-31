@@ -18,7 +18,7 @@ export default function Inicio() {
     <Passagem>
       <main id="conteudo">
         <Hero /><Frase /><Dia /><Montar />
-        <Vitrine titulo="Dez desenhos" />
+        <Vitrine titulo="Quinze desenhos" />
         <Campo /><Faixa /><Recursos /><Passos /><Editorial /><Detalhes /><Grau />
       </main>
       <Rodape />

@@ -34,7 +34,7 @@ export function Pedido() {
     </div>
   );
   if (!pronto) return <><h1>Fechar pedido</h1><p className="carregando">Abrindo o carrinho</p></>;
-  if (!itens.length) return <><h1>Fechar pedido</h1><div className="vazio"><p>Seu carrinho está vazio.</p><Ligacao className="botao cheio" href="/colecao">Ver os dez modelos</Ligacao></div></>;
+  if (!itens.length) return <><h1>Fechar pedido</h1><div className="vazio"><p>Seu carrinho está vazio.</p><Ligacao className="botao cheio" href="/colecao">Ver os quinze modelos</Ligacao></div></>;
   return (
     <>
       <h1>Fechar pedido</h1>

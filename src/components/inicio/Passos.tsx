@@ -28,7 +28,7 @@ export function Passos() {
         <ol className="trilho" ref={trilho}>
           <li className="passo"><div className="cena-ui claro">
             <div className="ui-pilha">{["orbita", "eixo", "prisma"].map((x, i) => <span data-e key={x} className={i === 1 ? "sim" : ""}><Silhueta d={s(x)} />{modeloDe(x)!.nome}</span>)}</div>
-          </div><h3>Escolha a armação</h3><p>Gire em 3D, troque a cor e compare os dez desenhos.</p></li>
+          </div><h3>Escolha a armação</h3><p>Gire em 3D, troque a cor e compare os quinze desenhos.</p></li>
           <li className="passo"><div className="cena-ui petroleo">
             <div className="ui-lentes">{ORDEM_LENTES.map((l) => <span data-e key={l} style={{ background: LENTES[l].fundo }} />)}</div>
           </div><h3>Defina a lente</h3><p>Cinco tipos. O preço acompanha a escolha na mesma hora.</p></li>

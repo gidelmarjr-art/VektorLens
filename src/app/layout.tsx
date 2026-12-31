@@ -16,7 +16,7 @@ const texto = Funnel_Sans({ subsets: ["latin"], weight: ["400", "500", "600"], v
 
 export const metadata: Metadata = {
   title: { default: "VektorLens, óculos inteligentes", template: "%s | VektorLens" },
-  description: "Dez armações desenhadas para tocar, responder e traduzir sem tirar seus olhos do mundo. Monte a sua, com ou sem grau.",
+  description: "Quinze armações desenhadas para tocar, responder e traduzir sem tirar seus olhos do mundo. Monte a sua, com ou sem grau.",
 };
 export const viewport: Viewport = { themeColor: "#16302f", width: "device-width", initialScale: 1 };
 

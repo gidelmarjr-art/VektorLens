@@ -161,7 +161,7 @@ export function Hero() {
       <div className="janela">
         <div className="hero-fundo" />
         <Marca className="hero-marca" id="h" animada />
-        <div className="hero-linha"><p>Coleção 01<br />Dez armações</p><p>Óculos inteligentes</p></div>
+        <div className="hero-linha"><p>Coleção 01<br />Quinze armações</p><p>Óculos inteligentes</p></div>
         <img className="hero-chao" src="/fotos/hero/sombra.webp" alt="" width={720} height={421} />
         <div className="hero-oculos"><canvas ref={tela} width={2000} height={900} role="img" aria-label="Modelo Eixo em acetato preto, virando para acompanhar o cursor" /><noscript><img src={src((N - 1) / 2)} alt="Modelo Eixo em acetato preto" /></noscript></div>
         <div className="hero-sombra" />
@@ -170,7 +170,7 @@ export function Hero() {
           <p className="hero-sub">{palavras("Óculos que tocam música, respondem perguntas e traduzem conversas.")}</p>
           <div className="hero-acoes">
             <a className="botao claro" href="#montar" onClick={(e) => { e.preventDefault(); irPara("#montar"); }}>Montar o meu</a>
-            <Ligacao className="risco" href="/colecao">Ver os dez modelos</Ligacao>
+            <Ligacao className="risco" href="/colecao">Ver os quinze modelos</Ligacao>
           </div>
         </div>
       </div>

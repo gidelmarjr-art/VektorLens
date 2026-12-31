@@ -32,7 +32,7 @@ try {
   for (let i = 0; ; i++) { try { if ((await fetch(base + "/api/modelos")).ok) break; } catch {} if (i > 80 || srv.exitCode !== null) throw new Error("servidor não subiu\n" + saida); await new Promise((r) => setTimeout(r, 250)); }
 
   console.log("catálogo e cabeçalhos");
-  const cat = await pega("/api/modelos"); e("dez modelos com preço", cat.c.modelos?.length === 10 && cat.c.modelos.every((m) => m.preco > 0));
+  const cat = await pega("/api/modelos"); e("quinze modelos com preço", cat.c.modelos?.length === 15 && cat.c.modelos.every((m) => m.preco > 0));
   const home = await pega("/"); const csp = home.h.get("content-security-policy") ?? "";
   e("CSP com nonce e sem unsafe-inline em script", /script-src [^;]*'nonce-/.test(csp) && !/script-src [^;]*unsafe/.test(csp), csp);
   e("cabeçalhos de segurança", home.h.get("x-frame-options") === "DENY" && home.h.get("x-content-type-options") === "nosniff" && !!home.h.get("strict-transport-security") && !home.h.get("x-powered-by"));

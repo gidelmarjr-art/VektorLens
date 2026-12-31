@@ -45,6 +45,11 @@ const TEXTO: Record<Slug, Base> = {
   apice: { nome: "Ápice", material: "Acetato", linha: "Quadrado grande", texto: "A maior frente da coleção e o acetato mais espesso. Feito para aparecer." },
   nadir: { nome: "Nadir", material: "Acetato", linha: "Oval baixo", texto: "Só 28 milímetros de altura de lente. Fica baixo no rosto e deixa as sobrancelhas livres." },
   foco: { nome: "Foco", material: "Metal sem aro", linha: "Octogonal flutuante", texto: "A lente é a armação: oito lados, quatro parafusos e nada em volta." },
+  vertice: { nome: "Vértice", material: "Acetato", linha: "Panto de cantos lapidados", texto: "Redondo embaixo, cortado em cima. Os dois cantos retos quebram a luz dentro do acetato translúcido." },
+  paralelo: { nome: "Paralelo", material: "Metal", linha: "Aviador quadrado", texto: "Duas barras sobre o nariz e a lente quase retangular: a presença do aviador sem a curva da gota." },
+  radiano: { nome: "Radiano", material: "Metal", linha: "Redondo de fio", texto: "Um círculo de 48 milímetros num fio de metal. Quase tudo o que se vê é lente." },
+  solsticio: { nome: "Solstício", material: "Acetato", linha: "Borboleta grande", texto: "A lente cresce do nariz para a têmpora e as duas pontas se abrem. Pede sol e um pouco de drama." },
+  arco: { nome: "Arco", material: "Acetato", linha: "Meia-lua", texto: "Reto em cima, redondo embaixo, 27 milímetros de altura. Dá para ler pela lente e olhar o resto por cima dela." },
 };
 
 export const SLUGS = Object.keys(TEXTO) as Slug[];

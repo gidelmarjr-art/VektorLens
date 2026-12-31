@@ -16,7 +16,7 @@ export function Montar() {
   }, { scope: r });
   return (
     <section className="montar" id="montar" ref={r}>
-      <Revela como="header" className="titulo"><h2><Palavras t={"Escolha a forma.\nAjuste a luz."} /></h2><p className="sobe">Dez armações, cinco lentes, com ou sem grau.</p></Revela>
+      <Revela como="header" className="titulo"><h2><Palavras t={"Escolha a forma.\nAjuste a luz."} /></h2><p className="sobe">Quinze armações, cinco lentes, com ou sem grau.</p></Revela>
       <Montador palcoRef={(x) => { c.current = x; x?.chegada(p.current); }} />
     </section>
   );

@@ -116,7 +116,8 @@ def recorte(dir_, alvo, tipo="persiana", dist=120, **k):
 
 # ---------- packshots ----------
 SOL = {"apice": "solar", "zenite": "degrade", "tangente": "degrade", "nadir": "solar", "orbita": "solar-ambar", "eixo": "solar",
-       "prisma": "solar", "meridiano": "solar-ambar", "azimute": "solar", "foco": "degrade"}
+       "prisma": "solar", "meridiano": "solar-ambar", "azimute": "solar", "foco": "degrade",
+       "vertice": "solar", "paralelo": "degrade", "radiano": "solar-ambar", "solsticio": "degrade", "arco": "solar"}
 
 
 def estudio(solar=False):
@@ -345,13 +346,13 @@ def c_ed2(): _mono("editorial-nadir", "nadir", "osso", "solar", "#c99a1e", "#dca
 
 
 def c_capa():
-    """Os 10 modelos de cima, em grade: miniatura fixa e página da coleção."""
-    tela(2000, 1250, 140); cena.mundo(.35); plano(500, princ("m", "#24464e", .55)[0])
+    """Os 15 modelos de cima, em duas fileiras desencontradas: o cartão largo que fecha a vitrine."""
+    tela(2520, 1080, 140); cena.mundo(.35); plano(500, princ("m", "#24464e", .55)[0])
     for i, md in enumerate(modelos.MODELOS):
-        o = monta(md["slug"], None, "solar" if md["slug"] in ("apice", "nadir") else "transparente", FINOS); pousa(o)
-        o.location.x += (i % 5 - 2) * 19; o.location.y += (0 if i > 4 else 1) * 25 - 19
+        o = monta(md["slug"], None, "solar" if md["slug"] in ("apice", "nadir", "solsticio") else "transparente", FINOS); pousa(o)
+        k = i // 2; o.location.x += (k - 3.5) * 19 if i % 2 == 0 else (k - 3) * 19; o.location.y += (1 - i % 2) * 24 - 18
     sol((.5, .35, -.75), 4.6, (1, .95, .88), .6); luz((0, 0, 120), (0, 0, 0), 120, 60000)
-    camera((0, -33, 188), (0, 0, 0), 71); foto("colecao")
+    camera((0, -33, 188), (0, 0, 0), 42); foto("colecao")
 
 
 CENAS = [c_manha, c_trabalho, c_rua, c_mesa, c_volta, c_noite, c_faixa, c_receita, c_det1, c_det2, c_det3, c_det4, c_som, c_lentes, c_privado, c_voz, c_ed1, c_ed2, c_capa]

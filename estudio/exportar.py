@@ -1,4 +1,4 @@
-"""Exporta os 10 modelos em GLB para o configurador e as medidas reais em JSON."""
+"""Exporta os modelos em GLB para o configurador e as medidas reais em JSON. Uso: python exportar.py [slug ...] (sem nada, todos)."""
 import json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bpy, numpy as np
@@ -6,8 +6,9 @@ import malha, modelos
 from cena import E
 
 malha.LEVE = True
-fora = {}
+so = sys.argv[1:]; fora = json.load(open("src/lib/medidas.json")) if so else {}
 for m in modelos.MODELOS:
+    if so and m["slug"] not in so: continue
     bpy.ops.wm.read_factory_settings(use_empty=True)
     juntos = {}
     for g, V, F, N in malha.pecas(m, 1.0):
@@ -35,6 +36,8 @@ for m in modelos.MODELOS:
     fora[m["slug"]] = dict(lente=m["A"], altura=m["B"], ponte=m["DBL"], haste=m["haste"], largura=round(malha.medidas(m)[1] * 2))
     print("ok", m["slug"], os.path.getsize(cam) // 1024, "KB", flush=True)
 json.dump(fora, open("src/lib/medidas.json", "w"), indent=1)
+
+if so: sys.exit()
 
 # textura de tartaruga repetível (mesmas cores do render)
 from PIL import Image
