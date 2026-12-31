@@ -238,9 +238,8 @@ def lente(m, lado, rings=14, seg=160, esp=1.9, base=140.0):
     return curva(V), F
 
 
-def haste(m, lado, res=110):
-    if LEVE: res = 44
-    """Haste: reta até a orelha, depois curva. Retorna corpo e a posição da dobradiça."""
+def haste_perfil(m, lado, res=110):
+    """Eixo da haste: distância s, pontos P, eixos (para fora, para cima), espessura E e altura H em cada ponto."""
     cx, W2 = medidas(m)
     Lh = m["haste"]; h0, h1, h2 = m["haste_h"]
     acet = m["tipo"] in ("acetato", "misto")
@@ -264,7 +263,13 @@ def haste(m, lado, res=110):
     H, E = H * fim * ini, E * (0.35 + .65 * fim) * ini
     ev = np.stack([np.zeros_like(s), np.sin(ang), np.cos(ang)], 1)
     eu = np.tile([lado * 1.0, 0, 0], (len(s), 1))
-    V, F = varre(P, eu, ev, E / 2, H / 2, 4.2 if acet else 3.2, 20 if LEVE else 28)
+    return s, P, eu, ev, E, H
+
+
+def haste(m, lado, res=110):
+    """Haste: reta até a orelha, depois curva. Retorna corpo e a posição da dobradiça."""
+    s, P, eu, ev, E, H = haste_perfil(m, lado, 44 if LEVE else res)
+    V, F = varre(P, eu, ev, E / 2, H / 2, 4.2 if m["tipo"] in ("acetato", "misto") else 3.2, 20 if LEVE else 28)
     if lado > 0:
         F = [f[::-1] for f in F]
     return V, F, s, P

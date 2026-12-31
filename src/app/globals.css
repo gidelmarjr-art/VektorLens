@@ -82,18 +82,30 @@ small { font-size: 14px; color: var(--cinza); }
 .carta div:nth-child(1) svg { height: 92px; } .carta div:nth-child(2) svg { height: 64px; } .carta div:nth-child(3) svg { height: 42px; } .carta div:nth-child(4) svg { height: 27px; }
 .carta div:nth-child(1) { margin-bottom: 8px; } .carta div:nth-child(4) { gap: 13px; }
 .carta-cruz { position: absolute; left: 50%; top: 50svh; translate: -50% -50%; width: 26px; height: 26px; color: var(--marca); visibility: hidden; }
-.hero.entrando .carta-cruz { visibility: visible; }
+.hero.entrando .carta-cruz { visibility: visible; animation: cruz-espera 1.7s .9s var(--entra-sai) infinite; }
+@keyframes cruz-espera { 60%, 100% { rotate: 90deg; } }
 .janela { position: absolute; inset: 0; }
-.hero.entrando .janela { clip-path: inset(50svh 50% calc(100% - 50svh)); animation: abre-seguro .01s 9s forwards; }
+.hero.entrando .janela { clip-path: inset(50svh 50% calc(100% - 50svh)); animation: abre-seguro .01s 14s forwards; }
 @keyframes abre-seguro { to { clip-path: none; } }
-body:has(.hero.entrando) .topo { opacity: 0; animation: mostra-seguro .01s 9s forwards; }
+body:has(.hero.entrando) .topo { opacity: 0; animation: mostra-seguro .01s 14s forwards; }
 @keyframes mostra-seguro { to { opacity: 1; } }
+/* a montagem: mesmo centro da hero, quadro 5% mais largo; as medidas vêm de FORMATOS em estudio/montagem.py */
+.montagem { position: absolute; inset: 0 0 auto; height: 100svh; z-index: 3; visibility: hidden; }
+.montagem canvas { position: absolute; left: 50%; top: 48svh; width: calc(max(98vw, 1050px) * 1.05); max-width: none; aspect-ratio: 1920 / 1478; translate: -50% -50%; pointer-events: none; }
+/* luz de estúdio atrás das peças: sem ela o acetato preto some no escuro. O grão evita faixas no degradê */
+.montagem-fundo { position: absolute; inset: 0 0 auto; height: 100svh; opacity: 0; pointer-events: none; background: url(/fotos/hero/grao.png), radial-gradient(62vmax 42vmax at 50% 46%, #28434c 0%, #263f47 20%, #21383f 35%, #1c2f35 50%, #17262a 65%, #131e22 80%, var(--tinta) 100%); }
+.montagem-video { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.montagem-legenda { position: absolute; left: var(--m); bottom: 30px; height: 1.4em; width: 60%; overflow: hidden; font-size: 16px; line-height: 1.4; }
+.montagem-legenda span { position: absolute; left: 0; top: 0; white-space: nowrap; transition: transform .55s var(--sai), opacity .35s; }
+.montagem-legenda [data-vez=antes] { transform: translateY(110%); opacity: 0; } .montagem-legenda [data-vez=depois] { transform: translateY(-110%); opacity: 0; }
+.montagem-pular { position: absolute; right: var(--m); bottom: 30px; opacity: 0; }
 .hero-fundo { position: sticky; top: 0; height: 100svh; background: radial-gradient(90% 70% at 50% 62%, #5d8790 0%, #38626b 38%, #24464e 68%, #1a343b 100%); }
 .hero-marca { position: absolute; left: var(--m); top: 78px; width: calc(100% - var(--m) * 2); z-index: 1; }
 .hero-marca .cruz { stroke: var(--marca); }
 .hero-linha { position: absolute; z-index: 1; left: var(--m); right: var(--m); top: calc(96px + 11.6vw); display: flex; justify-content: space-between; font-size: 16px; line-height: 1.35; }
-.hero-oculos { position: absolute; z-index: 2; left: 50%; top: calc(48svh); width: max(98vw, 1050px); translate: -50% -50%; transform-origin: 50% 50%; pointer-events: none; filter: drop-shadow(0 60px 50px rgb(6 18 22 / .35)); }
-.hero-oculos canvas { width: 100%; height: auto; }
+.hero-oculos { position: absolute; z-index: 2; left: 50%; top: calc(48svh); width: max(98vw, 1050px); translate: -50% -50%; transform-origin: 50% 50%; pointer-events: none; }
+.hero-chao { position: absolute; z-index: 2; left: 50%; top: 48svh; width: calc(max(98vw, 1050px) * 1.2); max-width: none; height: auto; translate: -50% -50%; pointer-events: none; }
+.hero-oculos canvas { width: 100%; height: auto; } .hero-oculos noscript { position: absolute; inset: 0; }
 .hero-sombra { position: absolute; inset: 0; z-index: 3; background: var(--tinta); opacity: 0; pointer-events: none; }
 .hero-fixo { position: sticky; z-index: 4; top: 0; height: 100svh; margin-top: -100svh; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding: 0 var(--m) 52px; text-align: center; }
 .hero h1 { font-size: clamp(36px, 4.1vw, 58px); letter-spacing: -.02em; }
@@ -433,7 +445,7 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
 }
 @media (max-width: 600px) {
   :root { --m: 14px; }
-  .hero-marca { top: 92px; } .hero-linha { top: calc(104px + 12vw); font-size: 15px; } .hero-oculos { width: 236vw; top: 45svh; } .hero-fixo { padding-bottom: 34px; } .hero-acoes { flex-direction: column; gap: 10px; }
+  .hero-marca { top: 92px; } .hero-linha { top: calc(104px + 12vw); font-size: 15px; } .hero-oculos { width: 236vw; top: 45svh; } .hero-chao { width: 283.2vw; top: 45svh; } .montagem canvas { width: 103.84vw; top: 45svh; aspect-ratio: 864 / 1936; } .hero-fixo { padding-bottom: 34px; } .hero-acoes { flex-direction: column; gap: 10px; }
   .carta div:nth-child(1) svg { height: 74px; } .carta div:nth-child(2) svg { height: 52px; }
   .chave { position: static; } .balao { bottom: calc(100% + 14px); }
   .mini-trilho { display: flex; align-items: flex-end; padding-bottom: 22px; } .mini { position: static; width: 190px; } .mini-fotos { height: 106px; }

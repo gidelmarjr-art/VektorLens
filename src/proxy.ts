@@ -19,7 +19,7 @@ export function proxy(req: NextRequest) {
     `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${dev ? " 'unsafe-eval'" : ""}`,
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: blob:",
-    "font-src 'self'", "worker-src 'self'",
+    "font-src 'self'", "worker-src 'self'", "media-src 'self' blob:",
     `connect-src 'self'${dev ? " ws:" : ""} blob: data:`,
     "object-src 'none'", "base-uri 'none'", "form-action 'self'", "frame-ancestors 'none'",
   ].join("; ");
@@ -32,5 +32,5 @@ export function proxy(req: NextRequest) {
 }
 
 export const config = {
-  matcher: [{ source: "/((?!_next/static|_next/image|fotos|modelos/.*\\.glb|favicon).*)" }],
+  matcher: [{ source: "/((?!_next/static|_next/image|fotos|montagem|modelos/.*\\.glb|favicon).*)" }],
 };

@@ -156,9 +156,14 @@ def ceu(baixo=.06, alto=1.5, cor=(.82, .93, .96)):
 
 def hero(n=33, larg=2000, alt=900):
     tela(larg, alt, 110, motor_transp=True); ceu()
-    o = monta("eixo", "preto", "transparente", FINOS, reflexo=1.5)
+    import interior                       # o mesmo modelo por peças da abertura (montagem.py): o último quadro dela é o quadro central daqui
+    o = bpy.data.objects.new("eixo", None); bpy.context.collection.objects.link(o)
+    for p in interior.pecas_eixo(FINOS):
+        for x in p["obs"]:
+            x.parent = o
+            if p["nome"] == "lente": x.visible_glossy = False
     luz((-30, -20, 60), (0, 0, 0), 60, 26000, tamy=24)
-    luz((-85, -30, 10), (0, 0, 0), 10, 15000, tamy=90, cor=(.86, .95, 1)); luz((85, -20, 16), (0, 0, 0), 10, 11000, tamy=90, cor=(1, .93, .82))
+    interior.sem_lente([luz((-85, -30, 10), (0, 0, 0), 10, 15000, tamy=90, cor=(.86, .95, 1)), luz((85, -20, 16), (0, 0, 0), 10, 11000, tamy=90, cor=(1, .93, .82))])
     luz((0, 60, 40), (0, 6, 0), 90, 16000, tamy=20)
     camera((0, -110, 4), (0, 0, .2), 178)
     quadros = [0, n // 2, n - 1] if PREVIA else range(n)
