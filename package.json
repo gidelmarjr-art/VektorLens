@@ -4,12 +4,12 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
-    "preparar": "node scripts/preparar.mjs",
-    "tipos": "tsc --noEmit",
-    "testar": "node scripts/testar.mjs"
+    "dev": "node frontend/scripts/next.mjs dev",
+    "build": "node frontend/scripts/next.mjs build",
+    "start": "node frontend/scripts/next.mjs start",
+    "preparar": "node backend/banco/preparar.mjs",
+    "tipos": "tsc --noEmit -p frontend && tsc --noEmit -p backend",
+    "testar": "node backend/testes/api.mjs"
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",

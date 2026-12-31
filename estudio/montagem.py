@@ -9,7 +9,7 @@ import cena, interior, malha, modelos
 from cena import luz, camera
 
 DUR = 5.4                 # segundos da coreografia, até a pose final
-RITMO = 1.2               # o filme passa a coreografia nesta velocidade (o mesmo valor está em src/components/inicio/Hero.tsx)
+RITMO = 1.2               # o filme passa a coreografia nesta velocidade (o mesmo valor está em frontend/src/components/inicio/Hero.tsx)
 # formato: (largura do quadro em relação ao da hero, altura sobre largura, pixels de largura). O centro é sempre o da hero.
 FORMATOS = {"larga": (1.05, .77, 1920), "alta": (.44, 2.24, 864)}
 E = .1

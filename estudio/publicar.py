@@ -1,10 +1,10 @@
 """Converte os renders para o site: python estudio/publicar.py <pasta dos renders>
-Fotos vão para public/fotos; as pastas montagem-larga e montagem-alta (de montagem.py) viram os filmes da abertura em public/montagem.
+Fotos vão para frontend/public/fotos; as pastas montagem-larga e montagem-alta (de montagem.py) viram os filmes da abertura em frontend/public/montagem.
 Para os filmes é preciso o ffmpeg no PATH ou na variável FFMPEG."""
 import hashlib, json, os, shutil, subprocess, sys, pathlib
 import numpy as np
 from PIL import Image, ImageFilter
-RAIZ = pathlib.Path(__file__).parent.parent / "public"
+RAIZ = pathlib.Path(__file__).parent.parent / "frontend" / "public"
 
 
 def fotos(de):
@@ -40,11 +40,11 @@ def grao(alvo, n=128):
 def versoes():
     """Guarda a impressão digital de cada filme: ela vai no endereço e obriga o navegador a buscar o arquivo novo."""
     v = {n: hashlib.md5(f.read_bytes()).hexdigest()[:8] if (f := RAIZ / "montagem" / f"{n}.mp4").exists() else "0" for n in ("larga", "alta")}
-    (RAIZ.parent / "src/lib/filmes.json").write_text(json.dumps(v) + "\n", encoding="utf-8")
+    (RAIZ.parent / "src/lib/abertura/filmes.json").write_text(json.dumps(v) + "\n", encoding="utf-8")
 
 
 def filme(de, alvo, crf, fps=60):
-    """H.264 com a transparência empilhada: em cima a cor já multiplicada pela opacidade, embaixo a opacidade (ver src/lib/montagem.ts)."""
+    """H.264 com a transparência empilhada: em cima a cor já multiplicada pela opacidade, embaixo a opacidade (ver frontend/src/lib/abertura/montagem.ts)."""
     qs = sorted(de.glob("q-*.png")); assert qs and int(qs[-1].stem[2:]) == len(qs) - 1, f"faltam quadros em {de}"
     w, h = Image.open(qs[0]).size; alvo.parent.mkdir(parents=True, exist_ok=True); ff = os.environ.get("FFMPEG") or shutil.which("ffmpeg"); assert ff, "ffmpeg não encontrado"
     meio = alvo.with_suffix(".parcial.mp4")   # só vira o arquivo do site depois de pronto

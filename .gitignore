@@ -3,6 +3,6 @@ node_modules
 .env*
 !.env.example
 .reanimate
-estudio/__pycache__
+__pycache__
 next-env.d.ts
 *.tsbuildinfo

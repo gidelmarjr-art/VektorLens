@@ -6,7 +6,7 @@ import malha, modelos
 from cena import E
 
 malha.LEVE = True
-so = sys.argv[1:]; fora = json.load(open("src/lib/medidas.json")) if so else {}
+so = sys.argv[1:]; fora = json.load(open("frontend/src/lib/catalogo/medidas.json")) if so else {}
 for m in modelos.MODELOS:
     if so and m["slug"] not in so: continue
     bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -31,11 +31,11 @@ for m in modelos.MODELOS:
         bpy.context.view_layer.objects.active = obs[0]
         if len(obs) > 1: bpy.ops.object.join()
         bpy.context.active_object.name = g
-    cam = f"public/modelos/{m['slug']}.glb"
+    cam = f"frontend/public/modelos/{m['slug']}.glb"
     bpy.ops.export_scene.gltf(filepath=os.path.abspath(cam), export_format="GLB", export_yup=True, export_materials="EXPORT", export_animations=False)
     fora[m["slug"]] = dict(lente=m["A"], altura=m["B"], ponte=m["DBL"], haste=m["haste"], largura=round(malha.medidas(m)[1] * 2))
     print("ok", m["slug"], os.path.getsize(cam) // 1024, "KB", flush=True)
-json.dump(fora, open("src/lib/medidas.json", "w"), indent=1)
+json.dump(fora, open("frontend/src/lib/catalogo/medidas.json", "w"), indent=1)
 
 if so: sys.exit()
 
@@ -46,4 +46,4 @@ f = np.fft.fftfreq(n) * n; k = np.hypot(*np.meshgrid(f, f)); amp = np.where((k >
 r = np.fft.ifft2(np.fft.fft2(rng.standard_normal((n, n))) * amp).real; r = (r - r.min()) / np.ptp(r); r = np.clip((r - .5) * 1.5 + .5, 0, 1)
 pal = [(0, "140803"), (.36, "2a0f05"), (.5, "4a1d09"), (.62, "8f4715"), (.8, "c98533"), (1, "dc9c48")]
 cor = np.stack([np.interp(r, [p for p, _ in pal], [int(h[i:i + 2], 16) for _, h in pal]) for i in (0, 2, 4)], -1)
-Image.fromarray(cor.astype("uint8")).save("public/modelos/tartaruga.jpg", quality=86)
+Image.fromarray(cor.astype("uint8")).save("frontend/public/modelos/tartaruga.jpg", quality=86)

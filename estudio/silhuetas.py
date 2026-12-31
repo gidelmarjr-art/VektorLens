@@ -38,5 +38,5 @@ for m in modelos.MODELOS:
         if m["tipo"] != "misto":
             for l in (-1, 1): s += d(np.array([[(cx + m["A"] / 2 - 1.5) * l, m["ponta"][0]], [(W2 + 1) * l, m["ponta"][0]]]), False)
     out[m["slug"]] = s
-json.dump(out, open("src/lib/silhuetas.json", "w"))
+json.dump(out, open("frontend/src/lib/catalogo/silhuetas.json", "w"))
 print({k: len(v) for k, v in out.items()})
