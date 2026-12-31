@@ -12,7 +12,7 @@ const PASSOS = [
 export function Receita() {
   const { painel, abrir, provar } = useLoja();
   return (
-    <Gaveta aberta={painel === "receita"} fechar={() => abrir(null)} titulo="Seu grau, passo a passo">
+    <Gaveta nome="receita" aberta={painel === "receita"} fechar={() => abrir(null)} titulo="Seu grau, passo a passo">
       <ol className="passos">{PASSOS.map(([t, d]) => <li key={t}><h3>{t}</h3><p>{d}</p></li>)}</ol>
       <button className="botao cheio" onClick={() => provar(null)}>Agendar calibração</button>
     </Gaveta>

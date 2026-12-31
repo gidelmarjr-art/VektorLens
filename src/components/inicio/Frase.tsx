@@ -1,10 +1,10 @@
 "use client";
 import Image from "next/image";
-import Link from "next/link";
+import { Ligacao } from "../Ligacao";
 import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
-import { semMovimento } from "../Rolagem";
+import { preso, semMovimento } from "../Rolagem";
 import { Cruz, Silhueta } from "../Marca";
 import { CORES, foto, LENTES, MODELOS, ORDEM_LENTES } from "@/lib/catalogo";
 import { CAPA } from "@/lib/capa";
@@ -14,22 +14,29 @@ const TEXTO: P[] = ["A", "VektorLens", "cruz", "põe", "som,", "voz", "e", "trad
 
 export function Frase() {
   const r = useRef<HTMLElement>(null);
-  const [ativo, setAtivo] = useState<string | null>(null);
+  const [ativo, foca] = useState<string | null>(null);
+  const [voltando, setVoltando] = useState(false), espera = useRef(0);
   const [i, setI] = useState(0);
-  useEffect(() => { const t = setInterval(() => setI((v) => (v + 1) % MODELOS.length), 700); return () => clearInterval(t); }, []);
+  // a transição de opacidade só existe durante o foco: ligada o tempo todo, ela brigaria com a rolagem quadro a quadro
+  const setAtivo = (v: string | null) => { foca(v); clearTimeout(espera.current); setVoltando(!v); if (!v) espera.current = window.setTimeout(() => setVoltando(false), 350); };
+  useEffect(() => {
+    let t = 0;
+    const io = new IntersectionObserver(([e]) => { clearInterval(t); if (e.isIntersecting && !semMovimento()) t = window.setInterval(() => setI((v) => (v + 1) % MODELOS.length), 1500); });
+    io.observe(r.current!); return () => { clearInterval(t); io.disconnect(); };
+  }, []);
   useGSAP(() => {
     if (semMovimento()) return;
     // cada palavra acende de .15 para 1 ao longo de ~1000 px, uma depois da outra
     gsap.set(".frase [data-p]", { opacity: .15 });
-    gsap.fromTo(".frase [data-p]", { opacity: .15 }, { opacity: 1, ease: "none", duration: 1, stagger: { each: .75 }, scrollTrigger: { trigger: r.current, start: "top 34%", end: () => "+=" + innerHeight * 1.11, invalidateOnRefresh: true, scrub: true } });
+    gsap.fromTo(".frase [data-p]", { opacity: .15 }, { opacity: 1, ease: "none", duration: 1, stagger: { each: .75 }, scrollTrigger: { trigger: r.current, start: "top 34%", end: () => "+=" + innerHeight * 1.11, invalidateOnRefresh: true, scrub: preso() } });
   }, { scope: r });
   return (
     <section className="frase-sec" ref={r}>
       <div className="frase-fixa">
-        <p className={`frase ${ativo ? "com-foco" : ""}`}>
+        <p className={`frase ${ativo ? "com-foco" : ""} ${ativo || voltando ? "muda" : ""}`}>
           {TEXTO.map((p, k) => {
             if (p === "cruz") return <span key={k} data-p className="icone gira"><Cruz /></span>;
-            if (p === "oculos") return <span key={k} data-p className="icone largo"><Silhueta d={MODELOS[i].silhueta} /></span>;
+            if (p === "oculos") return <span key={k} data-p className="icone largo">{[(i + MODELOS.length - 1) % MODELOS.length, i].map((m) => <Silhueta key={m} className={m === i ? "sim" : ""} d={MODELOS[m].silhueta} />)}</span>;
             if (typeof p === "string") return <span key={k} data-p>{p} </span>;
             return (
               <span key={k} data-p className={`chave ${ativo === p.k ? "foco" : ""}`}>
@@ -45,10 +52,10 @@ export function Frase() {
         </p>
       </div>
       <div className="mini-trilho">
-        <Link href="/colecao" className="mini">
+        <Ligacao href="/colecao" className="mini">
           <span className="mini-fotos">{MODELOS.map((m, k) => <Image key={m.slug} className={k === i ? "sim" : ""} src={foto(m.slug, CAPA[m.slug], "perfil")} alt="" width={548} height={308} sizes="274px" />)}</span>
           <span className="mini-leg">Ver a coleção <small>10 modelos</small></span>
-        </Link>
+        </Ligacao>
       </div>
     </section>
   );

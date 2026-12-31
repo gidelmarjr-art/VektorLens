@@ -1,14 +1,23 @@
 "use client";
 import Image from "next/image";
-import Link from "next/link";
+import { Ligacao } from "./Ligacao";
+import { useRef } from "react";
 import { CORES, foto, LENTES, modeloDe, reais } from "@/lib/catalogo";
 import { useLoja } from "./Loja";
 import { Gaveta } from "./Gaveta";
+import { semMovimento } from "./Rolagem";
 
 export function ListaItens({ editar = true }: { editar?: boolean }) {
   const { itens, mudar, preco } = useLoja();
+  const lista = useRef<HTMLUListElement>(null);
+  const tirar = (k: number) => {
+    const li = lista.current?.children[k] as HTMLElement | undefined;
+    if (!li || semMovimento()) return mudar(k, 0);
+    if (li.dataset.sai) return; li.dataset.sai = "1"; li.style.overflow = "hidden";
+    li.animate([{ height: `${li.offsetHeight}px`, opacity: 1 }, { opacity: 0, offset: .45 }, { height: 0, paddingTop: 0, paddingBottom: 0, opacity: 0 }], { duration: 420, easing: "cubic-bezier(.65,0,.35,1)" }).finished.then(() => mudar(k, 0), () => mudar(k, 0));
+  };
   return (
-    <ul className="itens">
+    <ul className="itens" ref={lista}>
       {itens.map((i, k) => {
         const m = modeloDe(i.modelo)!, p = preco(i.modelo, i.lente);
         return (
@@ -19,14 +28,14 @@ export function ListaItens({ editar = true }: { editar?: boolean }) {
               <span>{CORES[i.cor]?.nome}</span><span>Lente {LENTES[i.lente].nome.toLowerCase()}</span>
               {editar ? (
                 <div className="qtd">
-                  <button aria-label={`Tirar um ${m.nome}`} onClick={() => mudar(k, i.quantidade - 1)}>−</button>
+                  <button aria-label={`Tirar um ${m.nome}`} onClick={() => (i.quantidade > 1 ? mudar(k, i.quantidade - 1) : tirar(k))}>−</button>
                   <output aria-live="polite">{i.quantidade}</output>
                   <button aria-label={`Mais um ${m.nome}`} disabled={i.quantidade >= 5} onClick={() => mudar(k, i.quantidade + 1)}>+</button>
-                  <button className="tirar" onClick={() => mudar(k, 0)}>Remover</button>
+                  <button className="tirar" onClick={() => tirar(k)}>Remover</button>
                 </div>
               ) : <span>Quantidade: {i.quantidade}</span>}
             </div>
-            <span className="valor">{p === null ? "Indisponível" : reais(p * i.quantidade)}</span>
+            <span key={i.quantidade} className="valor vira">{p === null ? "Indisponível" : reais(p * i.quantidade)}</span>
           </li>
         );
       })}
@@ -37,18 +46,18 @@ export function ListaItens({ editar = true }: { editar?: boolean }) {
 export function Carrinho() {
   const { itens, total, painel, abrir } = useLoja();
   return (
-    <Gaveta aberta={painel === "carrinho"} fechar={() => abrir(null)} titulo="Carrinho">
+    <Gaveta nome="carrinho" aberta={painel === "carrinho"} fechar={() => abrir(null)} titulo="Carrinho">
       {itens.length === 0 ? (
         <div className="vazio">
           <p>Seu carrinho está vazio.</p>
-          <Link className="botao" href="/colecao" onClick={() => abrir(null)}>Ver os dez modelos</Link>
+          <Ligacao className="botao" href="/colecao" onClick={() => abrir(null)}>Ver os dez modelos</Ligacao>
         </div>
       ) : (
         <>
           <ListaItens />
           <footer className="soma">
-            <p><span>Total</span><strong>{total === null ? "Indisponível agora" : reais(total)}</strong></p>
-            <Link className="botao cheio" href="/pedido" onClick={() => abrir(null)}>Fechar pedido</Link>
+            <p><span>Total</span><strong key={total} className="vira">{total === null ? "Indisponível agora" : reais(total)}</strong></p>
+            <Ligacao className="botao cheio" href="/pedido" onClick={() => abrir(null)}>Fechar pedido</Ligacao>
           </footer>
         </>
       )}

@@ -30,7 +30,7 @@ export default async function Painel({ searchParams }: { searchParams: Promise<R
     <main id="conteudo" className="pagina painel">
       <header><h1>Painel</h1>
         <nav aria-label="Áreas do painel">{[["agenda", "Agenda"], ["pedidos", "Pedidos"], ["registro", "Registro"]].map(([k, t]) => <Link key={k} href={k === "agenda" ? "/painel" : `/painel?aba=${k}`} aria-current={aba === k ? "page" : undefined}>{t}</Link>)}</nav><Sair /></header>
-      {aba === "agenda" ? <Agenda dia={dia} hoje={hoje} /> : aba === "pedidos" ? <Pedidos /> : <Registro />}
+      <div key={aba + dia} className="assenta">{aba === "agenda" ? <Agenda dia={dia} hoje={hoje} /> : aba === "pedidos" ? <Pedidos /> : <Registro />}</div>
     </main>
   );
 }

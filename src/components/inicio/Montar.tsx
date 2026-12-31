@@ -2,12 +2,13 @@
 import { useRef } from "react";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
-import type { Cena } from "@/lib/cena3d";
+import type { Palco } from "@/lib/palco3d";
 import { semMovimento } from "../Rolagem";
 import { Montador } from "../Montador";
+import { Palavras, Revela } from "../Revela";
 
 export function Montar() {
-  const r = useRef<HTMLElement>(null), c = useRef<Cena | null>(null), p = useRef(0);
+  const r = useRef<HTMLElement>(null), c = useRef<Palco | null>(null), p = useRef(0);
   useGSAP(() => {
     if (semMovimento()) { p.current = 1; c.current?.chegada(1); return; }
     // visto de cima quando entra, de frente quando assenta
@@ -15,8 +16,8 @@ export function Montar() {
   }, { scope: r });
   return (
     <section className="montar" id="montar" ref={r}>
-      <header className="titulo"><h2>Escolha a forma.<br />Ajuste a luz.</h2><p>Dez armações, cinco lentes, com ou sem grau.</p></header>
-      <Montador cenaRef={(x) => { c.current = x; x?.chegada(p.current); }} />
+      <Revela como="header" className="titulo"><h2><Palavras t={"Escolha a forma.\nAjuste a luz."} /></h2><p className="sobe">Dez armações, cinco lentes, com ou sem grau.</p></Revela>
+      <Montador palcoRef={(x) => { c.current = x; x?.chegada(p.current); }} />
     </section>
   );
 }

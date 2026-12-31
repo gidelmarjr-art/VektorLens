@@ -1,9 +1,9 @@
 "use client";
-import Link from "next/link";
+import { Ligacao } from "../Ligacao";
 import { useRef } from "react";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
-import { entra, irPara, pausarRolagem, semMovimento } from "../Rolagem";
+import { entra, fimDaAbertura, irPara, jaNavegou, pausarRolagem, preso, semMovimento } from "../Rolagem";
 import { Cruz, Letra, Marca } from "../Marca";
 
 const N = 33;
@@ -53,20 +53,22 @@ export function Hero() {
     if (!parado) { addEventListener("pointermove", move); gsap.ticker.add(tique); }
 
     // o conteúdo escurece conforme sobe
-    gsap.to(".hero-sombra", { opacity: .5, ease: "none", scrollTrigger: { trigger: el, start: () => `${innerHeight * .39} top`, end: "bottom top", scrub: true } });
+    gsap.to(".hero-sombra", { opacity: .5, ease: "none", scrollTrigger: { trigger: el, start: () => `${innerHeight * .39} top`, end: "bottom top", scrub: preso() } });
 
-    const fim = () => { el.classList.remove("entrando"); document.querySelector<HTMLElement>(".topo")?.style.removeProperty("opacity"); jaEntrou = true; pausarRolagem(false); };
-    if (parado || jaEntrou || scrollY > 40 || location.hash) { fim(); }
+    const fim = () => { el.classList.remove("entrando"); document.querySelector<HTMLElement>(".topo")?.style.removeProperty("opacity"); el.querySelector<HTMLElement>(".janela")!.style.removeProperty("clip-path"); jaEntrou = true; pausarRolagem(false); fimDaAbertura(); };
+    if (parado || jaEntrou || jaNavegou() || scrollY > 40 || location.hash) { fim(); }
     else {
       pausarRolagem(true);
-      const j = el.querySelector<HTMLElement>(".janela")!;
+      // recorte escrito só na janela: uma variável herdada recalcularia o estilo de tudo que está dentro dela
+      const j = el.querySelector<HTMLElement>(".janela")!, ab = { p: 0 };
+      const recorta = () => { const q = 1 - ab.p; j.style.clipPath = `inset(${q * 50}svh ${q * 50}% calc(100% - ${50 + ab.p * 50}svh))`; };
       const tl = gsap.timeline({ onComplete: fim });
       gsap.set(".carta", { visibility: "visible" });
       tl.to(".carta-cruz", { scale: 0, rotation: 90, duration: .22, ease: "power2.in" }, .5);
       entra(tl, document.querySelector(".topo"), { opacity: 0 }, { opacity: 1, duration: .3, ease: "none" }, 2.62);
       entra(tl, ".carta svg", { yPercent: 130 }, { yPercent: 0, duration: .55, ease: "power3.out", stagger: (i) => [0, .1, .1, .2, .2, .2, .3, .3, .3, .3][i] }, .6);
       entra(tl, ".carta", { filter: "blur(7px)" }, { filter: "blur(0px)", duration: .7, ease: "power2.out" }, .85);
-      entra(tl, j, { "--p": 0 }, { "--p": 1, duration: 1.75, ease: abre }, 1.53);
+      tl.to(ab, { p: 1, duration: 1.75, ease: abre, onUpdate: recorta }, 1.53);
       entra(tl, ".hero-oculos", { scale: .75, y: () => -innerHeight * .1 }, { scale: 1, y: 0, duration: 1.69, ease: abre }, 1.53);
       entra(tl, ".hero-marca [data-letra]", { y: 112 }, { y: 0, duration: 1.05, ease: "power4.out", stagger: .045 }, 2.12);
       entra(tl, ".hero-linha", { y: 42.5, opacity: 0 }, { y: 0, opacity: 1, duration: 1.5, ease: "power3.out" }, 2.63);
@@ -96,7 +98,7 @@ export function Hero() {
           <p className="hero-sub">{palavras("Óculos que tocam música, respondem perguntas e traduzem conversas.")}</p>
           <div className="hero-acoes">
             <a className="botao claro" href="#montar" onClick={(e) => { e.preventDefault(); irPara("#montar"); }}>Montar o meu</a>
-            <Link className="risco" href="/colecao">Ver os dez modelos</Link>
+            <Ligacao className="risco" href="/colecao">Ver os dez modelos</Ligacao>
           </div>
         </div>
       </div>

@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
+import { Passagem } from "@/components/Passagem";
 import { Rodape } from "@/components/Rodape";
 export const metadata: Metadata = { title: "Privacidade" };
 export default function Pagina() {
   return (
-    <>
+    <Passagem>
       <main id="conteudo" className="pagina estreita prosa">
         <h1>O que guardamos</h1>
         <p>Pedimos só o necessário para montar, provar e entregar seus óculos.</p>
@@ -19,6 +20,6 @@ export default function Pagina() {
         <p>Informe seu protocolo à equipe para corrigir ou apagar seus dados.</p>
       </main>
       <Rodape />
-    </>
+    </Passagem>
   );
 }

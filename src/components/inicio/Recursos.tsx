@@ -1,5 +1,6 @@
 "use client";
 import Image from "next/image";
+import { Foto } from "../Foto";
 import { useEffect, useRef, useState } from "react";
 import { semMovimento } from "../Rolagem";
 
@@ -17,21 +18,22 @@ export function Recursos() {
   const vai = (i: number) => { kRef.current = i; t0.current = 0; setK(i); };
   useEffect(() => {
     if (semMovimento()) return;
-    const io = new IntersectionObserver(([e]) => { dentro.current = e.isIntersecting; }, { threshold: .3 }); io.observe(r.current!);
-    let id = 0, antes = performance.now();
+    let id = 0, antes = 0, visto = 0;
     const f = (t: number) => {
+      if (!dentro.current) return;
       id = requestAnimationFrame(f); const d = Math.min(60, t - antes); antes = t;
-      if (dentro.current && !foco.current) t0.current += d;
-      const p = t0.current / TEMPO; barra.current?.style.setProperty("--p", String(Math.min(1, p)));
+      if (!foco.current) t0.current += d;
+      const p = Math.min(1, t0.current / TEMPO); visto += (p - visto) * (p < visto ? .16 : 1); // a barra recua em vez de sumir
+      if (barra.current) barra.current.style.transform = `scaleY(${visto})`;
       if (p >= 1) vai((kRef.current + 1) % R.length);
     };
-    id = requestAnimationFrame(f);
+    const io = new IntersectionObserver(([e]) => { const v = e.isIntersecting; if (v && !dentro.current) { dentro.current = true; antes = performance.now(); id = requestAnimationFrame(f); } dentro.current = v; }, { threshold: .3 }); io.observe(r.current!);
     return () => { cancelAnimationFrame(id); io.disconnect(); };
   }, []);
   return (
     <section className="recursos" ref={r}>
       <div className="rec-lista" onPointerEnter={(e) => { if (e.pointerType === "mouse") foco.current = true; }} onPointerLeave={() => { foco.current = false; }} onFocus={() => { foco.current = true; }} onBlur={() => { foco.current = false; }}>
-        <i className="rec-linha" ref={barra} aria-hidden />
+        <i className="rec-linha" aria-hidden><i ref={barra} /></i>
         <h2>O que cabe numa armação</h2>
         <ul>{R.map((x, i) => (
           <li key={x.f} className={i === k ? "sim" : ""}>
@@ -40,7 +42,7 @@ export function Recursos() {
           </li>))}</ul>
       </div>
       <div className="rec-minis" aria-hidden>{R.map((x, i) => <button tabIndex={-1} key={x.f} className={i === k ? "sim" : ""} onClick={() => vai(i)}><Image src={`/fotos/recurso-${x.f}.jpg`} alt="" width={78} height={100} sizes="39px" /></button>)}</div>
-      <div className="rec-midia">{R.map((x, i) => <div key={x.f} className={i === k ? "sim" : ""}><Image src={`/fotos/recurso-${x.f}.jpg`} alt={i === k ? x.alt : ""} fill sizes="(max-width:900px) 100vw, 50vw" /></div>)}</div>
+      <div className="rec-midia">{R.map((x, i) => <div key={x.f} className={i === k ? "sim" : ""}><Foto src={`/fotos/recurso-${x.f}.jpg`} alt={i === k ? x.alt : ""} fill sizes="(max-width:900px) 100vw, 50vw" /></div>)}</div>
     </section>
   );
 }

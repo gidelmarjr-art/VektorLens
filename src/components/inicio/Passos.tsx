@@ -2,7 +2,8 @@
 import { useRef } from "react";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
-import { entra, semMovimento } from "../Rolagem";
+import { entra, preso, semMovimento } from "../Rolagem";
+import { Palavras, Revela } from "../Revela";
 import { Cruz, Silhueta } from "../Marca";
 import { LENTES, modeloDe, ORDEM_LENTES } from "@/lib/catalogo";
 
@@ -14,7 +15,7 @@ export function Passos() {
     const mm = gsap.matchMedia();
     mm.add("(min-width: 901px) and (prefers-reduced-motion: no-preference)", () => {
       const t = trilho.current!;
-      gsap.to(t, { x: () => -(t.scrollWidth - innerWidth + 20), ease: "none", scrollTrigger: { trigger: r.current, start: "top top", end: "bottom bottom", scrub: true, invalidateOnRefresh: true } });
+      gsap.to(t, { x: () => -(t.scrollWidth - innerWidth + 20), ease: "none", scrollTrigger: { trigger: r.current, start: "top top", end: "bottom bottom", scrub: preso(), invalidateOnRefresh: true } });
     });
     if (semMovimento()) return;
     gsap.utils.toArray<HTMLElement>(".passo").forEach((el, i) => entra(gsap.timeline({ scrollTrigger: { trigger: r.current, start: "top 60%" } }),
@@ -23,7 +24,7 @@ export function Passos() {
   return (
     <section className="passos-sec" ref={r}>
       <div className="passos-fixo">
-        <header className="titulo"><h2>Do clique ao rosto</h2><p>Cinco etapas entre escolher a armação e sair com ela ajustada.</p></header>
+        <Revela como="header" className="titulo"><h2><Palavras t="Do clique ao rosto" /></h2><p className="sobe">Cinco etapas entre escolher a armação e sair com ela ajustada.</p></Revela>
         <ol className="trilho" ref={trilho}>
           <li className="passo"><div className="cena-ui claro">
             <div className="ui-pilha">{["orbita", "eixo", "prisma"].map((x, i) => <span data-e key={x} className={i === 1 ? "sim" : ""}><Silhueta d={s(x)} />{modeloDe(x)!.nome}</span>)}</div>

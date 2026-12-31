@@ -1,4 +1,5 @@
 "use client";
+import { Ligacao } from "./Ligacao";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { MODELOS, reais, type Slug } from "@/lib/catalogo";
 import { Silhueta } from "./Marca";
@@ -27,7 +28,7 @@ function proximosDias(n = 12) {
 export function Agendar() {
   const { painel, abrir, modeloProva } = useLoja();
   return (
-    <Gaveta aberta={painel === "agendar"} fechar={() => abrir(null)} titulo="Agendar prova">
+    <Gaveta nome="agendar" aberta={painel === "agendar"} fechar={() => abrir(null)} titulo="Agendar prova">
       <Formulario inicial={modeloProva} />
     </Gaveta>
   );
@@ -86,7 +87,7 @@ function Formulario({ inicial }: { inicial: Slug | null }) {
       <p>Horário reservado para {quando(feito.inicio_em)}.</p>
       <p className="protocolo">{feito.protocolo}</p>
       <p>Guarde esse protocolo. Com ele você acompanha a confirmação, sem precisar de conta.</p>
-      <a className="botao cheio" href={`/protocolo?c=${feito.protocolo}`}>Acompanhar</a>
+      <Ligacao className="botao cheio" href={`/protocolo?c=${feito.protocolo}`}>Acompanhar</Ligacao>
     </div>
   );
   if (falha) return <p className="erro">{falha}</p>;

@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import { Ligacao } from "./Ligacao";
 import { useRef, useState, type FormEvent } from "react";
 import { RECEITAS, reais } from "@/lib/catalogo";
 import { useLoja } from "./Loja";
@@ -30,11 +30,11 @@ export function Pedido() {
     <div className="feito grande" role="status">
       <h1>Pedido recebido</h1><p className="protocolo">{feito.protocolo}</p>
       <p>Total de {reais(feito.total_centavos)}. Nada foi cobrado ainda: conferimos a receita com você e só então enviamos a forma de pagamento pelo contato informado.</p>
-      <Link className="botao cheio" href={`/protocolo?c=${feito.protocolo}`}>Acompanhar</Link>
+      <Ligacao className="botao cheio" href={`/protocolo?c=${feito.protocolo}`}>Acompanhar</Ligacao>
     </div>
   );
   if (!pronto) return <><h1>Fechar pedido</h1><p className="carregando">Abrindo o carrinho</p></>;
-  if (!itens.length) return <><h1>Fechar pedido</h1><div className="vazio"><p>Seu carrinho está vazio.</p><Link className="botao cheio" href="/colecao">Ver os dez modelos</Link></div></>;
+  if (!itens.length) return <><h1>Fechar pedido</h1><div className="vazio"><p>Seu carrinho está vazio.</p><Ligacao className="botao cheio" href="/colecao">Ver os dez modelos</Ligacao></div></>;
   return (
     <>
       <h1>Fechar pedido</h1>
@@ -48,7 +48,7 @@ export function Pedido() {
           <label className="campo"><span>Cidade</span><input name="cidade" required minLength={2} maxLength={80} autoComplete="address-level2" /></label>
           <p className="erro" role="alert">{erro}</p>
           <button className="botao cheio" disabled={enviando || total === null}>{enviando ? "Enviando" : `Enviar pedido${total === null ? "" : `, ${reais(total)}`}`}</button>
-          <p className="nota">Nada é cobrado agora. Conferimos a receita com você antes de enviar a forma de pagamento. Veja <Link href="/privacidade">o que guardamos</Link>.</p>
+          <p className="nota">Nada é cobrado agora. Conferimos a receita com você antes de enviar a forma de pagamento. Veja <Ligacao href="/privacidade">o que guardamos</Ligacao>.</p>
         </form>
         <aside><h2>Seu carrinho</h2><ListaItens /><p className="soma-linha"><span>Total</span><strong>{total === null ? "Indisponível agora" : reais(total)}</strong></p></aside>
       </div>

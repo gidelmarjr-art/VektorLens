@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import { notFound } from "next/navigation";
 import { Montador } from "@/components/Montador";
 import { Medidas } from "@/components/Medidas";
 import { Peca } from "@/components/Vitrine";
+import { Passagem } from "@/components/Passagem";
+import { Foto } from "@/components/Foto";
+import { Palavras, Revela } from "@/components/Revela";
 import { Rodape } from "@/components/Rodape";
 import { CORES, foto, gravacao, modeloDe, MODELOS } from "@/lib/catalogo";
 import { CAPA, CORES_DE } from "@/lib/capa";
@@ -19,20 +21,20 @@ export default async function Modelo({ params }: P) {
   if (!m) notFound();
   const k = MODELOS.findIndex((x) => x.slug === m.slug), outros = [1, 2, 3].map((d) => MODELOS[(k + d) % MODELOS.length]), capa = CAPA[m.slug];
   return (
-    <>
+    <Passagem key={m.slug}>
       <main id="conteudo" className="pagina produto">
         <Montador fixo={m.slug}>
           <header className="produto-cabeca"><h1>{m.nome}</h1><p>{m.linha}. {m.material}.</p><small>{gravacao(m)}</small></header>
         </Montador>
-        <section className="produto-texto"><p>{m.texto}</p><Medidas m={m} /></section>
+        <section className="produto-texto"><Revela><p className="sobe">{m.texto}</p></Revela><Medidas m={m} /></section>
         <section className="produto-fotos">
-          <Image src={foto(m.slug, capa, "perfil")} alt={`${m.nome} de três quartos`} width={1200} height={1200} sizes="(max-width:700px) 100vw, 50vw" />
-          <Image src={foto(m.slug, capa, "solar")} alt={`${m.nome} com lente solar`} width={1200} height={1200} sizes="(max-width:700px) 100vw, 50vw" />
-          {CORES_DE[m.slug].map((c) => <figure key={c}><Image src={foto(m.slug, c, "frente")} alt={`${m.nome} em ${CORES[c].nome.toLowerCase()}`} width={900} height={900} sizes="(max-width:700px) 100vw, 33vw" /><figcaption>{CORES[c].nome}</figcaption></figure>)}
+          <Foto src={foto(m.slug, capa, "perfil")} alt={`${m.nome} de três quartos`} width={1200} height={1200} sizes="(max-width:700px) 100vw, 50vw" />
+          <Foto src={foto(m.slug, capa, "solar")} alt={`${m.nome} com lente solar`} width={1200} height={1200} sizes="(max-width:700px) 100vw, 50vw" />
+          {CORES_DE[m.slug].map((c) => <figure key={c}><Foto src={foto(m.slug, c, "frente")} alt={`${m.nome} em ${CORES[c].nome.toLowerCase()}`} width={900} height={900} sizes="(max-width:700px) 100vw, 33vw" /><figcaption>{CORES[c].nome}</figcaption></figure>)}
         </section>
-        <section className="vitrine"><header><h2>Outros desenhos</h2></header><div className="grade">{outros.map((o) => <Peca key={o.slug} m={o} uso="grau" />)}</div></section>
+        <section className="vitrine"><header><Revela><h2><Palavras t="Outros desenhos" /></h2></Revela></header><div className="grade">{outros.map((o) => <Peca key={o.slug} m={o} uso="grau" />)}</div></section>
       </main>
       <Rodape />
-    </>
+    </Passagem>
   );
 }

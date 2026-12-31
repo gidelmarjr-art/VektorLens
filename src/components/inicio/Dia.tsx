@@ -23,7 +23,10 @@ export function Dia() {
   const [k, setK] = useState(0);
   const kRef = useRef(0);
   const relogio = useRef({ m: 0 });
-  const travado = useRef(false);
+  const travado = useRef(false), fila = useRef<number | null>(null), abertura = useRef<gsap.core.Timeline | null>(null);
+  const segue = () => { travado.current = false; const f = fila.current; fila.current = null; if (f !== null) vaiRef.current(f); };
+
+  const vaiRef = useRef<(n: number) => void>(() => {});
 
   const { contextSafe } = useGSAP(() => {
     const hora = r.current!.querySelector(".dia-hora")!;
@@ -35,7 +38,8 @@ export function Dia() {
     ScrollTrigger.create({
       trigger: r.current, start: "top 58%", once: true,
       onEnter: () => {
-        const tl = gsap.timeline({ onComplete: () => { r.current?.classList.add("aberto"); } });
+        const tl = gsap.timeline({ onComplete: () => { r.current?.classList.add("aberto"); abertura.current = null; segue(); } });
+        abertura.current = tl; travado.current = true;
         tl.fromTo(".dia-num", { opacity: 0 }, { opacity: 1, duration: .5, stagger: .05, ease: "none" }, 0)
           .fromTo(".dia-hora", { opacity: 0 }, { opacity: 1, duration: .4 }, .1)
           .to(relogio.current, { m: min(CENAS[0].h), duration: 1.3, ease: "power3.inOut", onUpdate: () => { hora.textContent = fmt(relogio.current.m); } }, .1)
@@ -52,7 +56,8 @@ export function Dia() {
 
   const vai = useCallback((n: number) => contextSafe(() => {
     const de = kRef.current; n = (n + CENAS.length) % CENAS.length;
-    if (n === de || travado.current) return;
+    if (travado.current) { fila.current = n; abertura.current?.timeScale(2.4); return; } // clique no meio de um movimento: guarda e segue ao terminar
+    if (n === de) return;
     const el = r.current!, fotos = el.querySelectorAll<HTMLElement>(".dia-foto"), falas = el.querySelectorAll<HTMLElement>(".dia-fala"), hora = el.querySelector(".dia-hora")!;
     kRef.current = n; setK(n);
     if (semMovimento()) { hora.textContent = CENAS[n].h; return; }
@@ -60,12 +65,13 @@ export function Dia() {
     const lado = n > de ? 1 : -1;
     gsap.set(fotos[n], { zIndex: 3, clipPath: lado > 0 ? "inset(0% 0% 0% 100%)" : "inset(0% 100% 0% 0%)" }); gsap.set(fotos[de], { zIndex: 2 });
     gsap.set(falas[n].querySelectorAll(".pal"), { opacity: 0 });
-    gsap.timeline({ onComplete: () => { gsap.set(fotos[de], { zIndex: 0 }); gsap.set(fotos[n], { zIndex: 1 }); travado.current = false; } })
+    gsap.timeline({ onComplete: () => { gsap.set(fotos[de], { zIndex: 0 }); gsap.set(fotos[n], { zIndex: 1 }); segue(); } })
       .to(fotos[n], { clipPath: "inset(0% 0% 0% 0%)", duration: .95, ease: "expo.inOut" }, 0)
       .fromTo(fotos[n].querySelector("img"), { xPercent: 9 * lado, scale: 1.12 }, { xPercent: 0, scale: 1, duration: 1.05, ease: "expo.inOut" }, 0)
       .to(relogio.current, { m: min(CENAS[n].h), duration: .95, ease: "power3.inOut", onUpdate: () => { hora.textContent = fmt(relogio.current.m); } }, 0)
       .to(falas[n].querySelectorAll(".pal"), { opacity: 1, duration: .4, stagger: .035, ease: "none" }, .5);
   })(), [contextSafe]);
+  vaiRef.current = vai;
 
   const pal = (t: string) => t.split(" ").map((p, i) => <span className="pal" key={i}>{p} </span>);
   return (

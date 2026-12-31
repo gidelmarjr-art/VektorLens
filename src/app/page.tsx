@@ -10,17 +10,18 @@ import { Passos } from "@/components/inicio/Passos";
 import { Editorial } from "@/components/inicio/Editorial";
 import { Detalhes } from "@/components/inicio/Detalhes";
 import { Grau } from "@/components/inicio/Grau";
+import { Passagem } from "@/components/Passagem";
 import { Rodape } from "@/components/Rodape";
 
 export default function Inicio() {
   return (
-    <>
+    <Passagem>
       <main id="conteudo">
         <Hero /><Frase /><Dia /><Montar />
         <Vitrine titulo="Dez desenhos" />
         <Campo /><Faixa /><Recursos /><Passos /><Editorial /><Detalhes /><Grau />
       </main>
       <Rodape />
-    </>
+    </Passagem>
   );
 }

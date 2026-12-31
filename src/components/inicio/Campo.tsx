@@ -3,6 +3,7 @@ import { useEffect, useRef } from "react";
 import { semMovimento } from "../Rolagem";
 import { useLoja } from "../Loja";
 import { modeloDe } from "@/lib/catalogo";
+import { Palavras, Revela } from "../Revela";
 
 /** Campo vetorial: cada traço aponta para o cursor e se curva em volta da armação, como um mapa de medidas. */
 export function Campo() {
@@ -13,6 +14,7 @@ export function Campo() {
     const forma = new Path2D(m.silhueta), parado = semMovimento();
     let w = 0, h = 0, esc = 1, vis = false, id = 0, t0 = performance.now(), mx = 0, my = 0, ax = 0, ay = 0, dentro = 0, alvo = 0;
     let pts: { x: number; y: number; a: number; r: number; d: number }[] = [];
+    const TONS = 24, faixas: number[][] = Array.from({ length: TONS + 1 }, () => []);
     const teste = document.createElement("canvas").getContext("2d")!;
     const mede = () => {
       const k = Math.min(devicePixelRatio, 2); w = cv.clientWidth; h = cv.clientHeight; cv.width = w * k; cv.height = h * k; g.setTransform(k, 0, 0, k, 0, 0);
@@ -28,7 +30,7 @@ export function Campo() {
     };
     const desenha = (t: number, ja = false) => {
       const e = parado ? 1 : Math.min(1, (t - t0) / 2200); dentro += (alvo - dentro) * .06; ax += (mx - ax) * .1; ay += (my - ay) * .1;
-      g.clearRect(0, 0, w, h); g.lineCap = "round"; g.lineWidth = 1;
+      g.clearRect(0, 0, w, h); g.lineCap = "round"; g.lineWidth = 1; for (const f of faixas) f.length = 0;
       const raio = Math.max(w, h) * .62 * (1 - (1 - e) ** 3);
       for (const p of pts) {
         const dx = p.x - w / 2, dy = (p.y - h / 2) * 1.7, base = Math.atan2(dx, -dy) + Math.sin(t * .0004 + p.d * .012) * .22 * (parado ? 0 : 1);
@@ -37,8 +39,10 @@ export function Campo() {
         let dif = alvoA - p.a; dif = Math.atan2(Math.sin(dif), Math.cos(dif)); p.a += ja ? dif : dif * .16;
         const some = Math.min(1, Math.max(0, (raio - p.d) / 90)); if (!some) continue;
         const L = 5.5 + f * 6, c = Math.cos(p.a) * L, s = Math.sin(p.a) * L;
-        g.strokeStyle = `rgba(36,70,78,${(some * (1 - p.r ** 2) * (.42 + f * .55)).toFixed(3)})`; g.beginPath(); g.moveTo(p.x - c, p.y - s); g.lineTo(p.x + c, p.y + s); g.stroke();
+        const n = Math.round(some * (1 - p.r ** 2) * (.42 + f * .55) * TONS); if (n > 0) faixas[Math.min(TONS, n)].push(p.x - c, p.y - s, p.x + c, p.y + s);
       }
+      g.strokeStyle = "#24464e"; // traços do mesmo tom saem numa pincelada só
+      faixas.forEach((f, n) => { if (!f.length) return; g.globalAlpha = n / TONS; g.beginPath(); for (let i = 0; i < f.length; i += 4) { g.moveTo(f[i], f[i + 1]); g.lineTo(f[i + 2], f[i + 3]); } g.stroke(); }); g.globalAlpha = 1;
       // armação desenhada como quem mede
       g.save(); g.translate(w / 2, h / 2); g.scale(esc, esc); g.lineWidth = 1.3 / esc; g.strokeStyle = "#10191c"; const comp = 900; g.setLineDash([comp]); g.lineDashOffset = comp * (1 - Math.min(1, e * 1.15)); g.stroke(forma); g.restore();
       const cota = Math.max(0, (e - .62) / .38); if (cota) {
@@ -59,9 +63,9 @@ export function Campo() {
   return (
     <section className="campo-sec">
       <canvas ref={r} role="img" aria-label="Mapa de medidas em volta do modelo Eixo" />
-      <h2>Calibrada para o seu rosto</h2>
-      <p>Distância entre as pupilas, altura da lente, abertura das hastes. O especialista mede com a armação no rosto e a lente é cortada para esses números.</p>
-      <button className="risco" onClick={() => provar(null)}>Agendar calibração</button>
+      <Revela><h2><Palavras t="Calibrada para o seu rosto" /></h2>
+      <p className="sobe">Distância entre as pupilas, altura da lente, abertura das hastes. O especialista mede com a armação no rosto e a lente é cortada para esses números.</p>
+      <button className="risco sobe" onClick={() => provar(null)}>Agendar calibração</button></Revela>
     </section>
   );
 }

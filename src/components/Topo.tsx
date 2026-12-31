@@ -1,8 +1,8 @@
 "use client";
 import Image from "next/image";
-import Link from "next/link";
+import { Ligacao } from "./Ligacao";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Cruz, Marca, Silhueta } from "./Marca";
 import { useLoja } from "./Loja";
 import { MODELOS } from "@/lib/catalogo";
@@ -18,16 +18,17 @@ export function Topo() {
   const n = pronto ? itens.reduce((s, i) => s + i.quantidade, 0) : 0;
 
   useEffect(() => {
-    let y0 = scrollY;
+    let y0 = scrollY, lim = 8;
+    const mede = () => { lim = home ? (document.querySelector<HTMLElement>(".hero")?.offsetHeight ?? 0) - 80 : 8; f(); };
     const f = () => {
-      const lim = home ? (document.querySelector<HTMLElement>(".hero")?.offsetHeight ?? 0) - 80 : 8;
       setPassou(!home || scrollY > lim);
       if (Math.abs(scrollY - y0) > 6) { setDesceu(scrollY > y0 && scrollY > (home ? lim : 200)); y0 = scrollY; }
     };
-    f(); addEventListener("scroll", f, { passive: true });
-    return () => removeEventListener("scroll", f);
+    mede(); addEventListener("scroll", f, { passive: true }); addEventListener("resize", mede);
+    return () => { removeEventListener("scroll", f); removeEventListener("resize", mede); };
   }, [home]);
-  useEffect(() => { abrir(null); }, [rota, abrir]);
+  // fecha no instante da troca de página, junto com a dissolução; o clique num link não fecha antes para não abrir um buraco
+  useLayoutEffect(() => { abrir(null); setDesceu(false); }, [rota, abrir]);
   useEffect(() => {
     if (!aberto) return;
     const f = (e: KeyboardEvent) => e.key === "Escape" && abrir(null);
@@ -37,33 +38,33 @@ export function Topo() {
 
   return (
     <>
-      <div className={`veu ${aberto ? "sim" : ""}`} onClick={() => abrir(null)} />
+      <div className={`veu ${painel ? "sim" : ""} ${painel && !aberto ? "alto" : ""}`} onClick={() => abrir(null)} />
       <header className={`topo ${passou ? "passou" : ""} ${desceu && !aberto ? "desceu" : ""} ${aberto ? "aberto" : ""}`}>
         <div className="topo-esq">
           <button className="botao-menu" aria-expanded={aberto} aria-controls="navegacao" onClick={() => abrir(aberto ? null : "menu")}>
             <span>{aberto ? "Fechar" : "Menu"}</span><Cruz />
           </button>
-          <Link href="/colecao" className="risco">Ver coleção</Link>
+          <Ligacao href="/colecao" className="risco">Ver coleção</Ligacao>
         </div>
-        <Link href="/" className="topo-marca" aria-label="VektorLens, início" tabIndex={passou || aberto ? 0 : -1}><Marca id="t" /></Link>
+        <Ligacao href="/" className="topo-marca" aria-label="VektorLens, início" tabIndex={passou || aberto ? 0 : -1}><Marca id="t" /></Ligacao>
         <div className="topo-dir">
           <button className="risco so-largo" onClick={() => provar(null)}>Agendar prova</button>
           <button className="risco" onClick={() => abrir("carrinho")}>Carrinho ({n})</button>
         </div>
       </header>
       <nav id="navegacao" ref={nav} className={`menu ${aberto ? "sim" : ""}`} aria-label="Principal" inert={!aberto}>
-        <div className="menu-dentro">
-          <Link href="/colecao?lente=grau" className="menu-foto"><span>Armações de grau</span><Image src="/fotos/meridiano-ambar-perfil.jpg" alt="" width={600} height={600} sizes="340px" loading="eager" fetchPriority="low" /></Link>
-          <Link href="/colecao?lente=solar" className="menu-foto"><span>Solares</span><Image src="/fotos/apice-preto-solar.jpg" alt="" width={600} height={600} sizes="340px" loading="eager" fetchPriority="low" /></Link>
+        <div className="menu-dentro" onClick={(e) => { if ((e.target as Element).closest("a")?.pathname === rota) abrir(null); }}>
+          <Ligacao href="/colecao?lente=grau" className="menu-foto"><span>Armações de grau</span><Image src="/fotos/meridiano-ambar-perfil.jpg" alt="" width={600} height={600} sizes="340px" loading="eager" fetchPriority="low" /></Ligacao>
+          <Ligacao href="/colecao?lente=solar" className="menu-foto"><span>Solares</span><Image src="/fotos/apice-preto-solar.jpg" alt="" width={600} height={600} sizes="340px" loading="eager" fetchPriority="low" /></Ligacao>
           <ul className="menu-modelos">
-            {MODELOS.map((m) => <li key={m.slug}><Link href={`/modelo/${m.slug}`}><Silhueta d={m.silhueta} />{m.nome}</Link></li>)}
+            {MODELOS.map((m) => <li key={m.slug}><Ligacao href={`/modelo/${m.slug}`}><Silhueta d={m.silhueta} />{m.nome}</Ligacao></li>)}
           </ul>
           <ul className="menu-links">
-            <li><Link href="/#montar">Montar o meu</Link></li>
+            <li><Ligacao href="/#montar">Montar o meu</Ligacao></li>
             <li><button onClick={() => provar(null)}>Agendar prova</button></li>
             <li><button onClick={() => abrir("receita")}>Como funciona o grau</button></li>
-            <li><Link href="/protocolo">Consultar protocolo</Link></li>
-            <li><Link href="/privacidade">Privacidade</Link></li>
+            <li><Ligacao href="/protocolo">Consultar protocolo</Ligacao></li>
+            <li><Ligacao href="/privacidade">Privacidade</Ligacao></li>
           </ul>
         </div>
       </nav>

@@ -1,5 +1,5 @@
 "use client";
-import { useEffect } from "react";
+import { useEffect, useLayoutEffect } from "react";
 import { usePathname } from "next/navigation";
 import Lenis from "lenis";
 import gsap from "gsap";
@@ -9,15 +9,17 @@ import { useGSAP } from "@gsap/react";
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 ScrollTrigger.config({ ignoreMobileResize: true });
 
-let lenis: Lenis | null = null;
+let lenis: Lenis | null = null, navegou = false, primeira: string | null = null;
+export const jaNavegou = () => navegou;
 export const pausarRolagem = (p: boolean) => {
   if (lenis) p ? lenis.stop() : lenis.start();
   document.documentElement.classList.toggle("parado", p);
 };
+const suave = (t: number) => (t < .5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2);
 export const irPara = (alvo: string | number) => {
-  if (lenis) lenis.scrollTo(alvo, { duration: 1.4 });
-  else if (typeof alvo === "string") document.querySelector(alvo)?.scrollIntoView();
-  else scrollTo(0, alvo);
+  const e = typeof alvo === "string" ? document.querySelector(alvo) : null, y = typeof alvo === "number" ? alvo : e ? e.getBoundingClientRect().top + scrollY : scrollY;
+  if (lenis) lenis.scrollTo(y, { duration: Math.min(2.2, 1 + Math.abs(y - scrollY) / 5000), easing: suave });
+  else scrollTo(0, y);
 };
 /** fromTo com o estado inicial fixado já na montagem: dentro de timelines o GSAP só o aplica quando o trecho começa. */
 export const entra = (tl: gsap.core.Timeline, alvo: gsap.TweenTarget, de: gsap.TweenVars, para: gsap.TweenVars, em: gsap.Position) => {
@@ -25,6 +27,14 @@ export const entra = (tl: gsap.core.Timeline, alvo: gsap.TweenTarget, de: gsap.T
   return tl.fromTo(alvo, de, para, em);
 };
 export const semMovimento = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+/** No toque a rolagem é a do aparelho, em degraus; um pequeno atraso alisa o que anda preso a ela. */
+export const preso = (): true | number => (matchMedia("(hover: none)").matches ? .45 : true);
+
+/** Resolve quando a abertura terminou (ou não existe nesta página). É a deixa para adiantar trabalho pesado. */
+let avisa = () => {};
+const abertura = new Promise<void>((ok) => { avisa = ok; });
+export const fimDaAbertura = () => avisa();
+export const depoisDaAbertura = () => (document.querySelector(".hero.entrando") ? abertura : Promise.resolve());
 
 export function Rolagem() {
   const rota = usePathname();
@@ -38,13 +48,24 @@ export function Rolagem() {
     gsap.ticker.lagSmoothing(0);
     return () => { gsap.ticker.remove(t); lenis?.destroy(); lenis = null; };
   }, []);
+  useLayoutEffect(() => {
+    // roda junto com a troca de página, antes de ela ser pintada; em voltar/avançar vale a posição que o navegador devolveu
+    if (primeira === null) primeira = rota; else if (primeira !== rota) navegou = true;
+    if (!navegou || location.hash) return;
+    lenis?.resize(); lenis?.scrollTo(voltando ? scrollY : 0, { immediate: true, force: true });
+    // voltar e avançar não passam pela dissolução do React: a página ao menos não pisca
+    if (voltando && !semMovimento()) document.querySelector("main")?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 420, easing: "ease-out" });
+  }, [rota]);
   useEffect(() => {
     // as medidas mudam quando fontes e imagens assentam
     const r = () => ScrollTrigger.refresh();
     document.fonts?.ready.then(r);
-    const h = location.hash;
-    if (h) setTimeout(() => { r(); if (document.querySelector(h)) irPara(h); }, 350);
-    else { lenis?.scrollTo(0, { immediate: true, force: true }); }
+    const h = location.hash; let t = 0;
+    if (h.length > 1 && !voltando) t = window.setTimeout(() => { r(); if (document.getElementById(h.slice(1))) irPara(h); }, 350);
+    voltando = false;
+    return () => clearTimeout(t);
   }, [rota]);
   return null;
 }
+let voltando = false;
+if (typeof window !== "undefined") addEventListener("popstate", () => { voltando = true; });
