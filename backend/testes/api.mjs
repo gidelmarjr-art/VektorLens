@@ -105,6 +105,10 @@ try {
   await manda(`/api/agendamentos/${id2}/status`, { status: "cancelado" }, { metodo: "PATCH", cab: ck }); e("cancelar libera o horário", (await manda("/api/agendamentos", ag({ inicio_em: g[2].inicio }))).s === 201);
   const senhas = []; for (let i = 0; i < 8; i++) senhas.push((await manda("/api/painel/entrar", { senha: "x" + i }, { ip: "10.7.7.7" })).s); e("tentativas de senha têm limite", senhas.at(-1) === 429, senhas.join());
 
+  console.log("banco");
+  const abertas = (await db.query("SELECT relname FROM pg_class WHERE relkind='r' AND relnamespace='public'::regnamespace AND NOT relrowsecurity")).rows.map((r) => r.relname);
+  e("nenhuma tabela aberta para outra conta do banco", !abertas.length, abertas.join());
+
   console.log("auditoria");
   const ac = (await db.query("SELECT acao, count(*)::int n FROM audit_logs GROUP BY 1")).rows.map((r) => r.acao);
   e("ações registradas", ["agendamento_criado", "agendamento_conflito", "agendamento_status", "pedido_criado", "painel_entrou", "painel_senha_errada", "limite_excedido"].every((a) => ac.includes(a)), ac.join());

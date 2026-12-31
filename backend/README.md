@@ -27,7 +27,7 @@ A parte que guarda os dados e aplica as regras da loja. Ela entrega o catálogo,
 | [`seguranca/esquemas.ts`](seguranca/esquemas.ts) | O formato aceito em cada envio e a ordem das etapas |
 | [`seguranca/seguranca.ts`](seguranca/seguranca.ts) | Limites, sessão, registro de atividade e tratamento de erros |
 | [`banco/migracoes`](banco/migracoes) | As tabelas e os dados de exemplo |
-| [`banco/conexao.ts`](banco/conexao.ts) | A ligação com o PostgreSQL |
+| [`banco/conexao.ts`](banco/conexao.ts) e [`banco/opcoes.ts`](banco/opcoes.ts) | A ligação com o PostgreSQL, cifrada e com o servidor conferido fora da máquina de desenvolvimento |
 | [`testes/api.mjs`](testes/api.mjs) | Os testes de ponta a ponta |
 
 ## As regras do negócio
@@ -70,7 +70,7 @@ A parte que guarda os dados e aplica as regras da loja. Ela entrega o catálogo,
 
 ## O que os testes cobrem
 
-São 50 verificações de ponta a ponta. Elas criam um banco temporário, sobem o site, chamam a API de verdade e apagam o banco no fim.
+São 51 verificações de ponta a ponta. Elas criam um banco temporário, sobem o site, chamam a API de verdade e apagam o banco no fim.
 
 | Grupo | Verificações | O que garante |
 | --- | --- | --- |

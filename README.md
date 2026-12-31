@@ -181,7 +181,7 @@ Cada parte tem sua própria explicação: [o site](frontend/README.md) e [a API]
 - **Falhas previstas:** sem banco, o site abre e só a compra fica indisponível. Sem 3D, entra a foto. Se o filme não chegar em cinco segundos, uma abertura curta com letras toma o lugar dele. As mensagens de erro são claras e não revelam detalhes internos.
 - **Desempenho:** o 3D roda fora da linha principal da página, para não travar a rolagem. As fotos saem no tamanho de cada tela, e a próxima página começa a ser buscada quando o cursor chega perto do link.
 - **Acessibilidade:** menu, gavetas, configurador e formulários funcionam pelo teclado, com foco visível e atalho para o conteúdo. As mudanças de estado são anunciadas a leitores de tela, e quem pede menos movimento no sistema recebe o site sem animações.
-- **Testes de ponta a ponta:** 50 verificações sobem o site com um banco temporário, usam a API como um visitante usaria e apagam tudo no fim. Elas cobrem agenda, validação, limites, pedidos, protocolo, painel e registro.
+- **Testes de ponta a ponta:** 51 verificações sobem o site com um banco temporário, usam a API como um visitante usaria e apagam tudo no fim. Elas cobrem agenda, validação, limites, pedidos, protocolo, painel e registro.
 
 ## Uso do código
 

@@ -1,7 +1,7 @@
 import "server-only";
 import { createHmac, randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
-import { NextResponse } from "next/server";
+import { NextResponse, after } from "next/server";
 import { pool } from "../banco/conexao";
 
 export class Falha extends Error {
@@ -35,7 +35,7 @@ export async function limitar(req: Request, rota: string, max: number, segundos:
      ON CONFLICT (chave, janela) DO UPDATE SET contagem = limites.contagem + 1 RETURNING contagem`,
     [`${rota}:${sufixo}`, segundos],
   );
-  if (Math.random() < 0.02) pool.query("DELETE FROM limites WHERE janela < now() - interval '1 day'").catch(() => {});
+  if (Math.random() < 0.02) after(() => pool.query("DELETE FROM limites WHERE janela < now() - interval '1 day'").catch(() => {})); // depois da resposta, sem a instância ser suspensa no meio
   if (rows[0].contagem > max) {
     if (rows[0].contagem === max + 1) await auditar("limite_excedido", req, { rota });
     throw new Falha(429, "Muitas tentativas seguidas. Espere um pouco e tente de novo.", { "Retry-After": segundos });
